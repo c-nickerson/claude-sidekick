@@ -1,0 +1,8 @@
+{
+  "name": "sidekick",
+  "version": "0.1.0",
+  "description": "A side panel with a pixel-art mascot (ten to choose from, or draw your own) that summarizes each turn, suggests what to do next, and keeps a session log.",
+  "author": { "name": "Cory Nickerson" },
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}

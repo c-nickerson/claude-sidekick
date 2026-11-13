@@ -1,0 +1,12 @@
+{
+  "name": "sidekick",
+  "owner": { "name": "Cory Nickerson" },
+  "metadata": { "description": "Sidekick, a Claude Code mod: a side panel with a pixel-art mascot, turn summaries and a session log." },
+  "plugins": [
+    {
+      "name": "sidekick",
+      "source": "./plugins/sidekick",
+      "description": "A side panel with a pixel-art mascot (ten to choose from, or draw your own) that summarizes each turn, suggests what to do next, and keeps a session log."
+    }
+  ]
+}

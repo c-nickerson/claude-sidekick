@@ -1,0 +1,844 @@
+{
+  "format": "sidekick-mascot-1",
+  "name": "duck",
+  "label": "duck",
+  "palette": {
+    "G": "#2f9e6a",
+    "B": "#b5763a",
+    "Y": "#f2c94c",
+    "K": "#10261b"
+  },
+  "moods": {
+    "idle": [
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          ".....GGGGGGGG.....",
+          "...GGGGGGGGGGGG...",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGYYYYYYYYYYGG..",
+          "..GGGYYYYYYYYGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY...."
+        ],
+        "ms": 3600
+      },
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          ".....GGGGGGGG.....",
+          "...GGGGGGGGGGGG...",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGYYYYYYYYYYGG..",
+          "..GGGYYYYYYYYGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY...."
+        ],
+        "ms": 150
+      },
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          ".....GGGGGGGG.....",
+          "...GGGGGGGGGGGG...",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGYYYYYYYYYYGG..",
+          "..GGGYYYYYYYYGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY...."
+        ],
+        "ms": 4000
+      },
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          ".....GGGGGGGG.....",
+          "...GGGGGGGGGGGG...",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGYYYYYYYYYYGG..",
+          "..GGGYYKKKKYYGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY...."
+        ],
+        "ms": 300
+      },
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          ".....GGGGGGGG.....",
+          "...GGGGGGGGGGGG...",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGYYYYYYYYYYGG..",
+          "..GGGYYYYYYYYGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY...."
+        ],
+        "ms": 2500
+      },
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          ".....GGGGGGGG.....",
+          "...GGGGGGGGGGGG...",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGYYYYYYYYYYGG..",
+          "..GGGYYYYYYYYGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY...."
+        ],
+        "ms": 150
+      },
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          ".....GGGGGGGG.....",
+          "...GGGGGGGGGGGG...",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGYYYYYYYYYYGG..",
+          "..GGGYYYYYYYYGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY...."
+        ],
+        "ms": 250
+      },
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          ".....GGGGGGGG.....",
+          "...GGGGGGGGGGGG...",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGYYYYYYYYYYGG..",
+          "..GGGYYYYYYYYGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY...."
+        ],
+        "ms": 150
+      },
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          ".....GGGGGGGG.....",
+          "...GGGGGGGGGGGG...",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGYYYYYYYYYYGG..",
+          "..GGGYYYYYYYYGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY...."
+        ],
+        "ms": 3000
+      },
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          "....GGGGGGGG......",
+          "..GGGGGGGGGGGG....",
+          ".GGGGGGGGGGGGGG...",
+          ".GGGGGGGGGGGGGG...",
+          ".GGGKKGGGGKKGGG...",
+          ".GGGKKGGGGKKGGG...",
+          ".GGYYYYYYYYYYGG...",
+          ".GGGYYYYYYYYGGG...",
+          "..GGGGGGGGGGGG....",
+          ".BBBBBBBBBBBBBB...",
+          ".BBBBBBBBBBBBBB...",
+          ".BBBBBBBBBBBBBB...",
+          "..BBBBBBBBBBBB....",
+          "..........YYY....."
+        ],
+        "ms": 200
+      },
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          ".....GGGGGGGG.....",
+          "...GGGGGGGGGGGG...",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGYYYYYYYYYYGG..",
+          "..GGGYYYYYYYYGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY...."
+        ],
+        "ms": 150
+      },
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          "......GGGGGGGG....",
+          "....GGGGGGGGGGGG..",
+          "...GGGGGGGGGGGGGG.",
+          "...GGGGGGGGGGGGGG.",
+          "...GGGKKGGGGKKGGG.",
+          "...GGGKKGGGGKKGGG.",
+          "...GGYYYYYYYYYYGG.",
+          "...GGGYYYYYYYYGGG.",
+          "....GGGGGGGGGGGG..",
+          "...BBBBBBBBBBBBBB.",
+          "...BBBBBBBBBBBBBB.",
+          "...BBBBBBBBBBBBBB.",
+          "....BBBBBBBBBBBB..",
+          ".....YYY.........."
+        ],
+        "ms": 200
+      },
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          ".....GGGGGGGG.....",
+          "...GGGGGGGGGGGG...",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGYYYYYYYYYYGG..",
+          "..GGGYYYYYYYYGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY...."
+        ],
+        "ms": 150
+      }
+    ],
+    "thinking": [
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          ".....GGGGGGGG.....",
+          "...GGGGGGGGGGGG...",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGKKGGGGKKGGGG..",
+          "..GGKKGGGGKKGGGG..",
+          "..GGYYYYYYYYYYGG..",
+          "..GGGYYYYYYYYGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "...........YYY...."
+        ],
+        "ms": 350
+      },
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          ".....GGGGGGGG.....",
+          "...GGGGGGGGGGGG...",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGKKGGGGKKGGGG..",
+          "..GGKKGGGGKKGGGG..",
+          "..GGYYYYYYYYYYGG..",
+          "..GGGYYYYYYYYGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY...."
+        ],
+        "ms": 350
+      },
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          ".....GGGGGGGG.....",
+          "...GGGGGGGGGGGG...",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGKKGGGGKKGGGG..",
+          "..GGKKGGGGKKGGGG..",
+          "..GGYYYYYYYYYYGG..",
+          "..GGGYYYYYYYYGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "...........YYY...."
+        ],
+        "ms": 350
+      },
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          ".....GGGGGGGG.....",
+          "...GGGGGGGGGGGG...",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGYYYYYYYYYYGG..",
+          "..GGGYYYYYYYYGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY...."
+        ],
+        "ms": 700
+      },
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          ".....GGGGGGGG.....",
+          "...GGGGGGGGGGGG...",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGKKGGGGKKGG..",
+          "..GGGGKKGGGGKKGG..",
+          "..GGYYYYYYYYYYGG..",
+          "..GGGYYYYYYYYGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY..........."
+        ],
+        "ms": 350
+      },
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          ".....GGGGGGGG.....",
+          "...GGGGGGGGGGGG...",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGKKGGGGKKGG..",
+          "..GGGGKKGGGGKKGG..",
+          "..GGYYYYYYYYYYGG..",
+          "..GGGYYYYYYYYGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY...."
+        ],
+        "ms": 350
+      },
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          ".....GGGGGGGG.....",
+          "...GGGGGGGGGGGG...",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGKKGGGGKKGG..",
+          "..GGGGKKGGGGKKGG..",
+          "..GGYYYYYYYYYYGG..",
+          "..GGGYYYYYYYYGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY..........."
+        ],
+        "ms": 350
+      },
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          ".....GGGGGGGG.....",
+          "...GGGGGGGGGGGG...",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGYYYYYYYYYYGG..",
+          "..GGGYYYYYYYYGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY...."
+        ],
+        "ms": 700
+      }
+    ],
+    "happy": [
+      {
+        "sprite": [
+          "..................",
+          ".....GGGGGGGG.....",
+          "...GGGGGGGGGGGG...",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGYYYYYYYYYYGG..",
+          "..GGGYYKKKKYYGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY....",
+          ".................."
+        ],
+        "ms": 180
+      },
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          ".....GGGGGGGG.....",
+          "...GGGGGGGGGGGG...",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGYYYYYYYYYYGG..",
+          "..GGGYYKKKKYYGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY...."
+        ],
+        "ms": 180
+      },
+      {
+        "sprite": [
+          "..................",
+          ".....GGGGGGGG.....",
+          "...GGGGGGGGGGGG...",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGYYYYYYYYYYGG..",
+          "..GGGYYKKKKYYGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY....",
+          ".................."
+        ],
+        "ms": 180
+      },
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          ".....GGGGGGGG.....",
+          "...GGGGGGGGGGGG...",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGYYYYYYYYYYGG..",
+          "..GGGYYKKKKYYGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY...."
+        ],
+        "ms": 1500
+      }
+    ],
+    "worried": [
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          ".....GGGGGGGG...Y.",
+          "...GGGGGGGGGGGG.Y.",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGGYYYYYYYYGGG..",
+          "..GGGGYYYYYYGGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY...."
+        ],
+        "ms": 1200
+      },
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          ".....GGGGGGGG...Y.",
+          "...GGGGGGGGGGGG.Y.",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGKKGGGGKKGGGG..",
+          "..GGKKGGGGKKGGGG..",
+          "..GGGYYYYYYYYGGG..",
+          "..GGGGYYYYYYGGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY...."
+        ],
+        "ms": 400
+      },
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          ".....GGGGGGGG...Y.",
+          "...GGGGGGGGGGGG.Y.",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGKKGGGGKKGG..",
+          "..GGGGKKGGGGKKGG..",
+          "..GGGYYYYYYYYGGG..",
+          "..GGGGYYYYYYGGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY...."
+        ],
+        "ms": 400
+      },
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          ".....GGGGGGGG...Y.",
+          "...GGGGGGGGGGGG.Y.",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGGYYYYYYYYGGG..",
+          "..GGGGYYYYYYGGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY...."
+        ],
+        "ms": 1200
+      },
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          ".....GGGGGGGG...Y.",
+          "...GGGGGGGGGGGG.Y.",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGGYYYYYYYYGGG..",
+          "..GGGGYYYYYYGGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY...."
+        ],
+        "ms": 150
+      }
+    ],
+    "alarmed": [
+      {
+        "sprite": [
+          "..................",
+          "Y..............YY.",
+          "Y...GGGGGGGG...YY.",
+          "..GGGGGGGGGGGG....",
+          "YGGGGGGGGGGGGGGYY.",
+          ".GGGKKGGGGKKGGG...",
+          ".GGGKKGGGGKKGGG...",
+          ".GGGKKGGGGKKGGG...",
+          ".GGYYYYYYYYYYGG...",
+          ".GGGYKKKKKKYGGG...",
+          "..GGYYYYYYYYGG....",
+          ".BBBBBBBBBBBBBB...",
+          ".BBBBBBBBBBBBBB...",
+          ".BBBBBBBBBBBBBB...",
+          "..BBBBBBBBBBBB....",
+          "...YYY....YYY....."
+        ],
+        "ms": 90
+      },
+      {
+        "sprite": [
+          "..................",
+          ".YY..............Y",
+          ".YY...GGGGGGGG...Y",
+          "....GGGGGGGGGGGG..",
+          ".YYGGGGGGGGGGGGGGY",
+          "...GGGKKGGGGKKGGG.",
+          "...GGGKKGGGGKKGGG.",
+          "...GGGKKGGGGKKGGG.",
+          "...GGYYYYYYYYYYGG.",
+          "...GGGYKKKKKKYGGG.",
+          "....GGYYYYYYYYGG..",
+          "...BBBBBBBBBBBBBB.",
+          "...BBBBBBBBBBBBBB.",
+          "...BBBBBBBBBBBBBB.",
+          "....BBBBBBBBBBBB..",
+          ".....YYY....YYY..."
+        ],
+        "ms": 90
+      },
+      {
+        "sprite": [
+          "..................",
+          "Y..............YY.",
+          "Y...GGGGGGGG...YY.",
+          "..GGGGGGGGGGGG....",
+          "YGGGGGGGGGGGGGGYY.",
+          ".GGGKKGGGGKKGGG...",
+          ".GGGKKGGGGKKGGG...",
+          ".GGGKKGGGGKKGGG...",
+          ".GGYYYYYYYYYYGG...",
+          ".GGGYKKKKKKYGGG...",
+          "..GGYYYYYYYYGG....",
+          ".BBBBBBBBBBBBBB...",
+          ".BBBBBBBBBBBBBB...",
+          ".BBBBBBBBBBBBBB...",
+          "..BBBBBBBBBBBB....",
+          "...YYY....YYY....."
+        ],
+        "ms": 90
+      },
+      {
+        "sprite": [
+          "..................",
+          ".YY..............Y",
+          ".YY...GGGGGGGG...Y",
+          "....GGGGGGGGGGGG..",
+          ".YYGGGGGGGGGGGGGGY",
+          "...GGGKKGGGGKKGGG.",
+          "...GGGKKGGGGKKGGG.",
+          "...GGGKKGGGGKKGGG.",
+          "...GGYYYYYYYYYYGG.",
+          "...GGGYKKKKKKYGGG.",
+          "....GGYYYYYYYYGG..",
+          "...BBBBBBBBBBBBBB.",
+          "...BBBBBBBBBBBBBB.",
+          "...BBBBBBBBBBBBBB.",
+          "....BBBBBBBBBBBB..",
+          ".....YYY....YYY..."
+        ],
+        "ms": 90
+      },
+      {
+        "sprite": [
+          "..................",
+          "YY..............YY",
+          "YY...GGGGGGGG...YY",
+          "...GGGGGGGGGGGG...",
+          "YYGGGGGGGGGGGGGGYY",
+          "..GGGKKGGGGKKGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGYYYYYYYYYYGG..",
+          "..GGGYKKKKKKYGGG..",
+          "...GGYYYYYYYYGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY...."
+        ],
+        "ms": 1800
+      },
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          ".....GGGGGGGG.....",
+          "...GGGGGGGGGGGG...",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGYYYYYYYYYYGG..",
+          "..GGGYKKKKKKYGGG..",
+          "...GGYYYYYYYYGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY...."
+        ],
+        "ms": 500
+      }
+    ],
+    "sleeping": [
+      {
+        "sprite": [
+          "..................",
+          "..................",
+          ".....GGGGGGGG.....",
+          "...GGGGGGGGGGGG...",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGYYYYYYYYYYGG..",
+          "..GGGYYYYYYYYGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY...."
+        ],
+        "ms": 1200
+      },
+      {
+        "sprite": [
+          "..................",
+          "...............Y..",
+          ".....GGGGGGGG.Y...",
+          "...GGGGGGGGGGGG...",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGYYYYYYYYYYGG..",
+          "..GGGYYYYYYYYGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY...."
+        ],
+        "ms": 1200
+      },
+      {
+        "sprite": [
+          "..............YYY.",
+          "...............Y..",
+          ".....GGGGGGGG.YYY.",
+          "...GGGGGGGGGGGG...",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGGGGGGGGGGGG..",
+          "..GGGKKGGGGKKGGG..",
+          "..GGYYYYYYYYYYGG..",
+          "..GGGYYYYYYYYGGG..",
+          "...GGGGGGGGGGGG...",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "..BBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBB...",
+          "....YYY....YYY...."
+        ],
+        "ms": 1200
+      }
+    ]
+  }
+}

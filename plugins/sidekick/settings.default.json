@@ -1,0 +1,16 @@
+{
+  "autoOpen": true,
+  "width": 40,
+  "summaryMode": "fork",
+  "summaryModel": "claude-haiku-5-5",
+  "summaryEffort": "session",
+  "summaryEvery": 1,
+  "cautionPercent": 50,
+  "alertPercent": 75,
+  "mascot": "fox",
+  "trackUsage": false,
+  "keepCacheWarm": false,
+  "cacheTtl": "5m",
+  "keepWarmMaxIdle": 30,
+  "animate": true
+}

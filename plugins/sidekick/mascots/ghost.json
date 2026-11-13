@@ -1,0 +1,781 @@
+{
+  "format": "sidekick-mascot-1",
+  "name": "ghost",
+  "label": "ghost",
+  "palette": {
+    "W": "#f4f6ff",
+    "B": "#b9c4ee",
+    "K": "#2b2b45",
+    "P": "#ffb3c6"
+  },
+  "moods": {
+    "idle": [
+      {
+        "sprite": [
+          "..................",
+          "......WWWWWB......",
+          "....WWWWWWWWWB....",
+          "...WWWWWWWWWWWB...",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWPPWWKKWWPPBB..",
+          "..WWWWWWKKWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWW.WWW.WWW.BB..",
+          "...W...W...W...B.."
+        ],
+        "ms": 1800
+      },
+      {
+        "sprite": [
+          "..................",
+          "......WWWWWB......",
+          "....WWWWWWWWWB....",
+          "...WWWWWWWWWWWB...",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWPPWWKKWWPPBB..",
+          "..WWWWWWKKWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "...WWW.WWW.WWW.BB.",
+          "....W...W...W...B."
+        ],
+        "ms": 400
+      },
+      {
+        "sprite": [
+          "..................",
+          "......WWWWWB......",
+          "....WWWWWWWWWB....",
+          "...WWWWWWWWWWWB...",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWPPWWKKWWPPBB..",
+          "..WWWWWWKKWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWW.WWW.WWW.BB..",
+          "...W...W...W...B.."
+        ],
+        "ms": 1800
+      },
+      {
+        "sprite": [
+          "..................",
+          "......WWWWWB......",
+          "....WWWWWWWWWB....",
+          "...WWWWWWWWWWWB...",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWPPWWKKWWPPBB..",
+          "..WWWWWWKKWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWW.WWW.WWW.BB..",
+          "...W...W...W...B.."
+        ],
+        "ms": 150
+      },
+      {
+        "sprite": [
+          "..................",
+          "......WWWWWB......",
+          "....WWWWWWWWWB....",
+          "...WWWWWWWWWWWB...",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWPPWWKKWWPPBB..",
+          "..WWWWWWKKWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWW.WWW.WWW.BB..",
+          "...W...W...W...B.."
+        ],
+        "ms": 2500
+      },
+      {
+        "sprite": [
+          "......WWWWWB......",
+          "....WWWWWWWWWB....",
+          "...WWWWWWWWWWWB...",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWPPWWKKWWPPBB..",
+          "..WWWWWWKKWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWW.WWW.WWW.BB..",
+          "...W...W...W...B..",
+          ".................."
+        ],
+        "ms": 700
+      },
+      {
+        "sprite": [
+          "......WWWWWB......",
+          "....WWWWWWWWWB....",
+          "...WWWWWWWWWWWB...",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWPPWWKKWWPPBB..",
+          "..WWWWWWKKWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "...WWW.WWW.WWW.BB.",
+          "....W...W...W...B.",
+          ".................."
+        ],
+        "ms": 500
+      },
+      {
+        "sprite": [
+          "..................",
+          "......WWWWWB......",
+          "....WWWWWWWWWB....",
+          "...WWWWWWWWWWWB...",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWPPWWKKWWPPBB..",
+          "..WWWWWWKKWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWW.WWW.WWW.BB..",
+          "...W...W...W...B.."
+        ],
+        "ms": 1500
+      },
+      {
+        "sprite": [
+          "..................",
+          "......WWWWWB......",
+          "....WWWWWWWWWB....",
+          "...WWWWWWWWWWWB...",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWPPWWKKWWPPBB..",
+          "..WWWWWWKKWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWW.WWW.WWW.BB..",
+          "...W...W...W...B.."
+        ],
+        "ms": 150
+      },
+      {
+        "sprite": [
+          "..................",
+          "......WWWWWB......",
+          "....WWWWWWWWWB....",
+          "...WWWWWWWWWWWB...",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWPPWWKKWWPPBB..",
+          "..WWWWWWKKWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWW.WWW.WWW.BB..",
+          "...W...W...W...B.."
+        ],
+        "ms": 250
+      },
+      {
+        "sprite": [
+          "..................",
+          "......WWWWWB......",
+          "....WWWWWWWWWB....",
+          "...WWWWWWWWWWWB...",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWPPWWKKWWPPBB..",
+          "..WWWWWWKKWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWW.WWW.WWW.BB..",
+          "...W...W...W...B.."
+        ],
+        "ms": 150
+      },
+      {
+        "sprite": [
+          "..................",
+          "......WWWWWB......",
+          "....WWWWWWWWWB....",
+          "...WWWWWWWWWWWB...",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWPPWWKKWWPPBB..",
+          "..WWWWWWKKWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "...WWW.WWW.WWW.BB.",
+          "....W...W...W...B."
+        ],
+        "ms": 400
+      }
+    ],
+    "thinking": [
+      {
+        "sprite": [
+          "..................",
+          "......WWWWWB......",
+          "....WWWWWWWWWB....",
+          "...WWWWWWWWWWWB...",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWKKWWWWKKWWBB..",
+          "..WWKKWWWWKKWWBB..",
+          "..WWKKWWWWKKWWBB..",
+          "..WWPPWWKKWWPPBB..",
+          "..WWWWWWKKWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWW.WWW.WWW.BB..",
+          "...W...W...W...B.."
+        ],
+        "ms": 350
+      },
+      {
+        "sprite": [
+          "..................",
+          "......WWWWWB......",
+          "....WWWWWWWWWB....",
+          "...WWWWWWWWWWWB...",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWKKWWWWKKWWBB..",
+          "..WWKKWWWWKKWWBB..",
+          "..WWKKWWWWKKWWBB..",
+          "..WWPPWWKKWWPPBB..",
+          "..WWWWWWKKWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "...WWW.WWW.WWW.BB.",
+          "....W...W...W...B."
+        ],
+        "ms": 350
+      },
+      {
+        "sprite": [
+          "..................",
+          "......WWWWWB......",
+          "....WWWWWWWWWB....",
+          "...WWWWWWWWWWWB...",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWPPWWKKWWPPBB..",
+          "..WWWWWWKKWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWW.WWW.WWW.BB..",
+          "...W...W...W...B.."
+        ],
+        "ms": 700
+      },
+      {
+        "sprite": [
+          "..................",
+          "......WWWWWB......",
+          "....WWWWWWWWWB....",
+          "...WWWWWWWWWWWB...",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWKKWWWWKKBB..",
+          "..WWWWKKWWWWKKBB..",
+          "..WWWWKKWWWWKKBB..",
+          "..WWPPWWKKWWPPBB..",
+          "..WWWWWWKKWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWW.WWW.WWW.BB..",
+          "...W...W...W...B.."
+        ],
+        "ms": 350
+      },
+      {
+        "sprite": [
+          "..................",
+          "......WWWWWB......",
+          "....WWWWWWWWWB....",
+          "...WWWWWWWWWWWB...",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWKKWWWWKKBB..",
+          "..WWWWKKWWWWKKBB..",
+          "..WWWWKKWWWWKKBB..",
+          "..WWPPWWKKWWPPBB..",
+          "..WWWWWWKKWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "...WWW.WWW.WWW.BB.",
+          "....W...W...W...B."
+        ],
+        "ms": 350
+      },
+      {
+        "sprite": [
+          "..................",
+          "......WWWWWB......",
+          "....WWWWWWWWWB....",
+          "...WWWWWWWWWWWB...",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWPPWWKKWWPPBB..",
+          "..WWWWWWKKWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "...WWW.WWW.WWW.BB.",
+          "....W...W...W...B."
+        ],
+        "ms": 700
+      }
+    ],
+    "happy": [
+      {
+        "sprite": [
+          "......WWWWWB......",
+          "....WWWWWWWWWB....",
+          "...WWWWWWWWWWWB...",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWPPWKWWKWPPBB..",
+          "..WWWWWWKKWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "...WWW.WWW.WWW.BB.",
+          "....W...W...W...B.",
+          ".................."
+        ],
+        "ms": 180
+      },
+      {
+        "sprite": [
+          "..................",
+          "......WWWWWB......",
+          "....WWWWWWWWWB....",
+          "...WWWWWWWWWWWB...",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWPPWKWWKWPPBB..",
+          "..WWWWWWKKWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWW.WWW.WWW.BB..",
+          "...W...W...W...B.."
+        ],
+        "ms": 180
+      },
+      {
+        "sprite": [
+          "......WWWWWB......",
+          "....WWWWWWWWWB....",
+          "...WWWWWWWWWWWB...",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWPPWKWWKWPPBB..",
+          "..WWWWWWKKWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "...WWW.WWW.WWW.BB.",
+          "....W...W...W...B.",
+          ".................."
+        ],
+        "ms": 180
+      },
+      {
+        "sprite": [
+          "..................",
+          "......WWWWWB......",
+          "....WWWWWWWWWB....",
+          "...WWWWWWWWWWWB...",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWPPWKWWKWPPBB..",
+          "..WWWWWWKKWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWW.WWW.WWW.BB..",
+          "...W...W...W...B.."
+        ],
+        "ms": 1500
+      }
+    ],
+    "worried": [
+      {
+        "sprite": [
+          "..................",
+          "......WWWWWB......",
+          "....WWWWWWWWWB..B.",
+          "...WWWWWWWWWWWB.B.",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWPPWWKKWWPPBB..",
+          "..WWWWWKWWKWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWW.WWW.WWW.BB..",
+          "...W...W...W...B.."
+        ],
+        "ms": 1200
+      },
+      {
+        "sprite": [
+          "..................",
+          "......WWWWWB......",
+          "....WWWWWWWWWB..B.",
+          "...WWWWWWWWWWWB.B.",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWKKWWWWKKWWBB..",
+          "..WWKKWWWWKKWWBB..",
+          "..WWKKWWWWKKWWBB..",
+          "..WWPPWWKKWWPPBB..",
+          "..WWWWWKWWKWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWW.WWW.WWW.BB..",
+          "...W...W...W...B.."
+        ],
+        "ms": 400
+      },
+      {
+        "sprite": [
+          "..................",
+          "......WWWWWB......",
+          "....WWWWWWWWWB..B.",
+          "...WWWWWWWWWWWB.B.",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWKKWWWWKKBB..",
+          "..WWWWKKWWWWKKBB..",
+          "..WWWWKKWWWWKKBB..",
+          "..WWPPWWKKWWPPBB..",
+          "..WWWWWKWWKWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWW.WWW.WWW.BB..",
+          "...W...W...W...B.."
+        ],
+        "ms": 400
+      },
+      {
+        "sprite": [
+          "..................",
+          "......WWWWWB......",
+          "....WWWWWWWWWB..B.",
+          "...WWWWWWWWWWWB.B.",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWPPWWKKWWPPBB..",
+          "..WWWWWKWWKWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWW.WWW.WWW.BB..",
+          "...W...W...W...B.."
+        ],
+        "ms": 1200
+      },
+      {
+        "sprite": [
+          "..................",
+          "......WWWWWB......",
+          "....WWWWWWWWWB..B.",
+          "...WWWWWWWWWWWB.B.",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWPPWWKKWWPPBB..",
+          "..WWWWWKWWKWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWW.WWW.WWW.BB..",
+          "...W...W...W...B.."
+        ],
+        "ms": 150
+      }
+    ],
+    "alarmed": [
+      {
+        "sprite": [
+          "..................",
+          "P....WWWWWB....PP.",
+          "P..WWWWWWWWWB..PP.",
+          "..WWWWWWWWWWWB....",
+          "PWWWWWWWWWWWWBBPP.",
+          ".WWWKKWWWWKKWBB...",
+          ".WWWKKWWWWKKWBB...",
+          ".WWWKKWWWWKKWBB...",
+          ".WWWKKWWWWKKWBB...",
+          ".WWPPWKKKKWPPBB...",
+          ".WWWWWKKKKWWWBB...",
+          ".WWWWWWWWWWWWBB...",
+          ".WWWWWWWWWWWWBB...",
+          ".WWWWWWWWWWWWBB...",
+          ".WWW.WWW.WWW.BB...",
+          "..W...W...W...B..."
+        ],
+        "ms": 90
+      },
+      {
+        "sprite": [
+          "..................",
+          ".PP....WWWWWB....P",
+          ".PP..WWWWWWWWWB..P",
+          "....WWWWWWWWWWWB..",
+          ".PPWWWWWWWWWWWWBBP",
+          "...WWWKKWWWWKKWBB.",
+          "...WWWKKWWWWKKWBB.",
+          "...WWWKKWWWWKKWBB.",
+          "...WWWKKWWWWKKWBB.",
+          "...WWPPWKKKKWPPBB.",
+          "...WWWWWKKKKWWWBB.",
+          "...WWWWWWWWWWWWBB.",
+          "...WWWWWWWWWWWWBB.",
+          "...WWWWWWWWWWWWBB.",
+          "...WWW.WWW.WWW.BB.",
+          "....W...W...W...B."
+        ],
+        "ms": 90
+      },
+      {
+        "sprite": [
+          "..................",
+          "P....WWWWWB....PP.",
+          "P..WWWWWWWWWB..PP.",
+          "..WWWWWWWWWWWB....",
+          "PWWWWWWWWWWWWBBPP.",
+          ".WWWKKWWWWKKWBB...",
+          ".WWWKKWWWWKKWBB...",
+          ".WWWKKWWWWKKWBB...",
+          ".WWWKKWWWWKKWBB...",
+          ".WWPPWKKKKWPPBB...",
+          ".WWWWWKKKKWWWBB...",
+          ".WWWWWWWWWWWWBB...",
+          ".WWWWWWWWWWWWBB...",
+          ".WWWWWWWWWWWWBB...",
+          ".WWW.WWW.WWW.BB...",
+          "..W...W...W...B..."
+        ],
+        "ms": 90
+      },
+      {
+        "sprite": [
+          "..................",
+          ".PP....WWWWWB....P",
+          ".PP..WWWWWWWWWB..P",
+          "....WWWWWWWWWWWB..",
+          ".PPWWWWWWWWWWWWBBP",
+          "...WWWKKWWWWKKWBB.",
+          "...WWWKKWWWWKKWBB.",
+          "...WWWKKWWWWKKWBB.",
+          "...WWWKKWWWWKKWBB.",
+          "...WWPPWKKKKWPPBB.",
+          "...WWWWWKKKKWWWBB.",
+          "...WWWWWWWWWWWWBB.",
+          "...WWWWWWWWWWWWBB.",
+          "...WWWWWWWWWWWWBB.",
+          "...WWW.WWW.WWW.BB.",
+          "....W...W...W...B."
+        ],
+        "ms": 90
+      },
+      {
+        "sprite": [
+          "..................",
+          "PP....WWWWWB....PP",
+          "PP..WWWWWWWWWB..PP",
+          "...WWWWWWWWWWWB...",
+          "PPWWWWWWWWWWWWBBPP",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWPPWKKKKWPPBB..",
+          "..WWWWWKKKKWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWW.WWW.WWW.BB..",
+          "...W...W...W...B.."
+        ],
+        "ms": 1800
+      },
+      {
+        "sprite": [
+          "..................",
+          "......WWWWWB......",
+          "....WWWWWWWWWB....",
+          "...WWWWWWWWWWWB...",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWPPWKKKKWPPBB..",
+          "..WWWWWKKKKWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWW.WWW.WWW.BB..",
+          "...W...W...W...B.."
+        ],
+        "ms": 500
+      }
+    ],
+    "sleeping": [
+      {
+        "sprite": [
+          "..................",
+          "......WWWWWB......",
+          "....WWWWWWWWWB....",
+          "...WWWWWWWWWWWB...",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWPPWWWWWWPPBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWW.WWW.WWW.BB..",
+          "...W...W...W...B.."
+        ],
+        "ms": 1200
+      },
+      {
+        "sprite": [
+          "..................",
+          "......WWWWWB...P..",
+          "....WWWWWWWWWBP...",
+          "...WWWWWWWWWWWB...",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWPPWWWWWWPPBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWW.WWW.WWW.BB..",
+          "...W...W...W...B.."
+        ],
+        "ms": 1200
+      },
+      {
+        "sprite": [
+          "......WWWWWB...PPP",
+          "....WWWWWWWWWB..P.",
+          "...WWWWWWWWWWWBPPP",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWKKWWWWKKWBB..",
+          "..WWPPWWWWWWPPBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWWWWWWWWWWWBB..",
+          "..WWW.WWW.WWW.BB..",
+          "...W...W...W...B..",
+          ".................."
+        ],
+        "ms": 1200
+      }
+    ]
+  }
+}

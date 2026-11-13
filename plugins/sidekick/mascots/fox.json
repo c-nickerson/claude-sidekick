@@ -1,0 +1,823 @@
+{
+  "format": "sidekick-mascot-1",
+  "name": "fox",
+  "label": "fox",
+  "palette": {
+    "O": "#d87757",
+    "W": "#f4e9df",
+    "K": "#0c0c0c",
+    "S": "#7fc3ea"
+  },
+  "moods": {
+    "idle": [
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOO..",
+          "..OWWWO....OWWWO..",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO..OO.."
+        ],
+        "ms": 3600
+      },
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOO..",
+          "..OWWWO....OWWWO..",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO..OO.."
+        ],
+        "ms": 150
+      },
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOO..",
+          "..OWWWO....OWWWO..",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO..OO.."
+        ],
+        "ms": 4000
+      },
+      {
+        "sprite": [
+          "..................",
+          "...O.........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOO..",
+          "..OWWWO....OWWWO..",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO..OO.."
+        ],
+        "ms": 180
+      },
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOO..",
+          "..OWWWO....OWWWO..",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO..OO.."
+        ],
+        "ms": 3000
+      },
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOO..",
+          "..OWWWO....OWWWO..",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO..OO.."
+        ],
+        "ms": 150
+      },
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOO..",
+          "..OWWWO....OWWWO..",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO..OO.."
+        ],
+        "ms": 250
+      },
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOO..",
+          "..OWWWO....OWWWO..",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO..OO.."
+        ],
+        "ms": 150
+      },
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOO..",
+          "..OWWWO....OWWWO..",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO..OO.."
+        ],
+        "ms": 3500
+      },
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOO..",
+          "..OWWWO....OWWWO..",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "......OO......OO.."
+        ],
+        "ms": 180
+      },
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOO..",
+          "..OWWWO....OWWWO..",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO..OO.."
+        ],
+        "ms": 180
+      },
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOO..",
+          "..OWWWO....OWWWO..",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO......OO......"
+        ],
+        "ms": 180
+      }
+    ],
+    "thinking": [
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOO..",
+          "..OWWWO....OWWWO..",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOKKOOOOOOKKOOOO.",
+          ".OOKKOOOOOOKKOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "......OO..OO..OO.."
+        ],
+        "ms": 350
+      },
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOO..",
+          "..OWWWO....OWWWO..",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOKKOOOOOOKKOOOO.",
+          ".OOKKOOOOOOKKOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO..OO.."
+        ],
+        "ms": 350
+      },
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOO..",
+          "..OWWWO....OWWWO..",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOKKOOOOOOKKOOOO.",
+          ".OOKKOOOOOOKKOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "......OO..OO..OO.."
+        ],
+        "ms": 350
+      },
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOO..",
+          "..OWWWO....OWWWO..",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO..OO.."
+        ],
+        "ms": 700
+      },
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOO..",
+          "..OWWWO....OWWWO..",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOKKOOOOOOKKOO.",
+          ".OOOOKKOOOOOOKKOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO......"
+        ],
+        "ms": 350
+      },
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOO..",
+          "..OWWWO....OWWWO..",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOKKOOOOOOKKOO.",
+          ".OOOOKKOOOOOOKKOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO..OO.."
+        ],
+        "ms": 350
+      },
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOO..",
+          "..OWWWO....OWWWO..",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOKKOOOOOOKKOO.",
+          ".OOOOKKOOOOOOKKOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO......"
+        ],
+        "ms": 350
+      },
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOO..",
+          "..OWWWO....OWWWO..",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO..OO.."
+        ],
+        "ms": 700
+      }
+    ],
+    "happy": [
+      {
+        "sprite": [
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOO..",
+          "..OWWWO....OWWWO..",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO..OO..",
+          ".................."
+        ],
+        "ms": 180
+      },
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOO..",
+          "..OWWWO....OWWWO..",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO..OO.."
+        ],
+        "ms": 180
+      },
+      {
+        "sprite": [
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOO..",
+          "..OWWWO....OWWWO..",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO..OO..",
+          ".................."
+        ],
+        "ms": 180
+      },
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOO..",
+          "..OWWWO....OWWWO..",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO..OO.."
+        ],
+        "ms": 1500
+      }
+    ],
+    "worried": [
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOOS.",
+          "..OWWWO....OWWWOS.",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO..OO.."
+        ],
+        "ms": 1200
+      },
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOOS.",
+          "..OWWWO....OWWWOS.",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOKKOOOOOOKKOOOO.",
+          ".OOKKOOOOOOKKOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO..OO.."
+        ],
+        "ms": 400
+      },
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOOS.",
+          "..OWWWO....OWWWOS.",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOKKOOOOOOKKOO.",
+          ".OOOOKKOOOOOOKKOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO..OO.."
+        ],
+        "ms": 400
+      },
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOOS.",
+          "..OWWWO....OWWWOS.",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO..OO.."
+        ],
+        "ms": 1200
+      },
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOOS.",
+          "..OWWWO....OWWWOS.",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO..OO.."
+        ],
+        "ms": 150
+      }
+    ],
+    "alarmed": [
+      {
+        "sprite": [
+          ".......WW.........",
+          "...O...WW...O.....",
+          "..OOO..WW..OOO....",
+          ".OOWO......OWOO...",
+          ".OWWWO.WW.OWWWO...",
+          "OOOOOO....OOOOOO..",
+          "OOOOOOOOOOOOOOOO..",
+          "OOOKKOOOOOOKKOOO..",
+          "OOOKKOOOOOOKKOOO..",
+          "OOOKKOOOOOOKKOOO..",
+          "OOOOOOOOOOOOOOOO..",
+          "OOOWWWWWWWWWWOOO..",
+          "OOWWWWWKKWWWWWOO..",
+          "OOWWWWWWWWWWWWOO..",
+          ".OOOOOOOOOOOOOO...",
+          ".OO..OO..OO..OO..."
+        ],
+        "ms": 90
+      },
+      {
+        "sprite": [
+          ".........WW.......",
+          ".....O...WW...O...",
+          "....OOO..WW..OOO..",
+          "...OOWO......OWOO.",
+          "...OWWWO.WW.OWWWO.",
+          "..OOOOOO....OOOOOO",
+          "..OOOOOOOOOOOOOOOO",
+          "..OOOKKOOOOOOKKOOO",
+          "..OOOKKOOOOOOKKOOO",
+          "..OOOKKOOOOOOKKOOO",
+          "..OOOOOOOOOOOOOOOO",
+          "..OOOWWWWWWWWWWOOO",
+          "..OOWWWWWKKWWWWWOO",
+          "..OOWWWWWWWWWWWWOO",
+          "...OOOOOOOOOOOOOO.",
+          "...OO..OO..OO..OO."
+        ],
+        "ms": 90
+      },
+      {
+        "sprite": [
+          ".......WW.........",
+          "...O...WW...O.....",
+          "..OOO..WW..OOO....",
+          ".OOWO......OWOO...",
+          ".OWWWO.WW.OWWWO...",
+          "OOOOOO....OOOOOO..",
+          "OOOOOOOOOOOOOOOO..",
+          "OOOKKOOOOOOKKOOO..",
+          "OOOKKOOOOOOKKOOO..",
+          "OOOKKOOOOOOKKOOO..",
+          "OOOOOOOOOOOOOOOO..",
+          "OOOWWWWWWWWWWOOO..",
+          "OOWWWWWKKWWWWWOO..",
+          "OOWWWWWWWWWWWWOO..",
+          ".OOOOOOOOOOOOOO...",
+          ".OO..OO..OO..OO..."
+        ],
+        "ms": 90
+      },
+      {
+        "sprite": [
+          ".........WW.......",
+          ".....O...WW...O...",
+          "....OOO..WW..OOO..",
+          "...OOWO......OWOO.",
+          "...OWWWO.WW.OWWWO.",
+          "..OOOOOO....OOOOOO",
+          "..OOOOOOOOOOOOOOOO",
+          "..OOOKKOOOOOOKKOOO",
+          "..OOOKKOOOOOOKKOOO",
+          "..OOOKKOOOOOOKKOOO",
+          "..OOOOOOOOOOOOOOOO",
+          "..OOOWWWWWWWWWWOOO",
+          "..OOWWWWWKKWWWWWOO",
+          "..OOWWWWWWWWWWWWOO",
+          "...OOOOOOOOOOOOOO.",
+          "...OO..OO..OO..OO."
+        ],
+        "ms": 90
+      },
+      {
+        "sprite": [
+          "........WW........",
+          "....O...WW...O....",
+          "...OOO..WW..OOO...",
+          "..OOWO......OWOO..",
+          "..OWWWO.WW.OWWWO..",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO..OO.."
+        ],
+        "ms": 1800
+      },
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOO..",
+          "..OWWWO....OWWWO..",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO..OO.."
+        ],
+        "ms": 500
+      }
+    ],
+    "sleeping": [
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO......OOO...",
+          "..OOWO......OWOO..",
+          "..OWWWO....OWWWO..",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO..OO.."
+        ],
+        "ms": 1200
+      },
+      {
+        "sprite": [
+          "..................",
+          "....O........O....",
+          "...OOO.WWWW.OOO...",
+          "..OOWO...W..OWOO..",
+          "..OWWWO.W..OWWWO..",
+          ".OOOOOOWWWWOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO..OO.."
+        ],
+        "ms": 1200
+      },
+      {
+        "sprite": [
+          "........WWWW......",
+          "....O.....W..O....",
+          "...OOO...W..OOO...",
+          "..OOWO..WWWWOWOO..",
+          "..OWWWO....OWWWO..",
+          ".OOOOOO....OOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOKKOOOOOOKKOOO.",
+          ".OOOOOOOOOOOOOOOO.",
+          ".OOOWWWWWWWWWWOOO.",
+          ".OOWWWWWKKWWWWWOO.",
+          ".OOWWWWWWWWWWWWOO.",
+          "..OOOOOOOOOOOOOO..",
+          "..OO..OO..OO..OO.."
+        ],
+        "ms": 1200
+      }
+    ]
+  }
+}
