@@ -21,7 +21,7 @@ export const BUILTIN_MODS: readonly BuiltinMod[] = [
   },
   {
     name: 'session-log',
-    description: 'Writes a Markdown log of the session to .claude/sidekick/sessions/, one entry per turn.',
+    description: 'Writes a Markdown log of the session to .claude/memory/sessions/, one entry per turn.',
     settings: [],
   },
   {
@@ -73,6 +73,6 @@ export function modsReport(list: readonly string[]): string {
   }
   const unknown = list.filter(name => !isBuiltin(name))
   if (unknown.length > 0) lines.push(`Not mods (skipped): ${unknown.join(', ')}.`)
-  lines.push('/sidekick mod on|off <name> changes the list (mods in .claude/sidekick/settings.json).')
+  lines.push('/sidekick mod on|off <name> changes the list (mods in .claude/plugins/sidekick/settings.json).')
   return lines.join('\n')
 }

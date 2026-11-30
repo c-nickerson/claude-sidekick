@@ -3,7 +3,7 @@
 //
 // Two folders, read in this order; the second wins by name:
 //   1. the plugin's own `mascots/`            (shipped; replaced by an update)
-//   2. `<project>/.claude/sidekick/mascots/`  (yours, in this project)
+//   2. `<project>/.claude/plugins/sidekick/mascots/`  (yours, in this project)
 // Nothing outside the project is read. A file `<name>.json` there is a mascot, and
 // replaces a shipped mascot of that name. A file with `"hidden": true` removes the name instead: that is how to
 // drop a shipped mascot without touching the plugin's folder.

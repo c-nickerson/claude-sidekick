@@ -22,7 +22,7 @@ access and changes between releases; it was built against Claude Code 2.1.322.
   send, and **Dismiss** hides it until a higher threshold or the next compaction
   cycle. Each threshold fires once per cycle.
 - **Session log** (`session-log`). One Markdown file per session in
-  `.claude/sidekick/sessions/`, `<n>-<name>.md`, with an entry per turn and front
+  `.claude/memory/sessions/`, `<n>-<name>.md`, with an entry per turn and front
   matter (summary, tags, files, commits, open items) for finding a session later.
   The same fork that writes the recap writes the log's lines, so it costs no extra
   model call. `/sidekick log` shows where; `/sidekick mod off session-log` stops it.
@@ -77,7 +77,7 @@ installed Sidekick for every project. Then start a new Claude Code session, sinc
 running session keeps the version it started with. `claude plugin list` shows the
 installed version.
 
-An update keeps everything in your project's `.claude/sidekick/`: your settings, your
+An update keeps everything in your project's `.claude/plugins/sidekick/`: your settings, your
 own mascots and the session logs.
 
 If you load it from a clone with `--plugin-dir`, pull the clone instead; a running
@@ -102,10 +102,10 @@ session picks up the new files.
 
 ## Settings
 
-Set these in your project's `.claude/sidekick/settings.json` (plain JSON, one key per
+Set these in your project's `.claude/plugins/sidekick/settings.json` (plain JSON, one key per
 setting; leave a key out for its default). Nothing is stored outside the project.
 `settings.default.json` in this folder lists every setting at its default: copy it to start.
-For settings of your own, `.claude/sidekick/settings.local.json` takes the same keys and wins
+For settings of your own, `.claude/plugins/sidekick/settings.local.json` takes the same keys and wins
 over `settings.json` key by key (add it to your `.gitignore`).
 
 | Setting | Default | What it does |
@@ -137,9 +137,9 @@ A mascot is a JSON file, `<name>.json`: an 18×16 pixel sprite for each mood (`i
 Sidekick reads two folders, and the second wins by name:
 
 1. This plugin's `mascots/` folder (the shipped ten; an update replaces it).
-2. Your project's `.claude/sidekick/mascots/`.
+2. Your project's `.claude/plugins/sidekick/mascots/`.
 
-To make your own, copy a shipped file into `.claude/sidekick/mascots/`, rename it and its
+To make your own, copy a shipped file into `.claude/plugins/sidekick/mascots/`, rename it and its
 `name` field, and edit the rows: each character is a pixel, `.` is empty, and the
 others are keys in `palette`. Adding or deleting a file is all it takes; every
 `/sidekick mascot` reads the folders again. To drop a shipped mascot, add a file that

@@ -46,7 +46,9 @@ import { isBuiltin, modsReport, withMod } from './lib/mods'
 import {
   DEFAULT_SETTINGS,
   LOCAL_SETTINGS_FILE,
+  OLD_SIDEKICK_DIR,
   SETTINGS_FILE,
+  SIDEKICK_DIR,
   STATE_FILE,
   joinPath,
   mergeSettings,
@@ -63,7 +65,7 @@ import type { Settings } from './lib/settings'
 const PANE = 'sidekick'
 const TITLE = 'Sidekick'
 /** Where the project's own mascots live (see lib/mascots.ts). */
-const MASCOT_FOLDER = '.claude/sidekick/mascots'
+const MASCOT_FOLDER = `${SIDEKICK_DIR}/mascots`
 /** Notes shown in the pane; every note is also in the session log. */
 const NOTES_SHOWN = 5
 /** How long the mascot stays happy after a summary arrives. */
@@ -194,7 +196,7 @@ let syncMods: (() => Promise<void>) | undefined
 /** The mascot the setting names; resolved once the folders are read. */
 let wantedMascot: string = DEFAULT_SETTINGS.mascot
 
-// The settings, from <project>/.claude/sidekick/settings.json (SETTINGS_FILE) with
+// The settings, from <project>/.claude/plugins/sidekick/settings.json (SETTINGS_FILE) with
 // settings.local.json (LOCAL_SETTINGS_FILE) on top, read by session.start (so again on every hot
 // reload). The defaults stand until then.
 /** Whether a settings.local.json was read at the last start: /sidekick status says so. */
@@ -259,7 +261,7 @@ export const register: Register = on => {
       immediate: true,
     })
 
-    // Everything Sidekick keeps is in this project's .claude/sidekick/: nothing outside it.
+    // Everything Sidekick keeps is in this project's .claude/plugins/sidekick/: nothing outside it.
     const root = await $.session.root()
     const settingsPath = joinPath(root, SETTINGS_FILE)
     const localPath = joinPath(root, LOCAL_SETTINGS_FILE)
@@ -343,7 +345,8 @@ export const register: Register = on => {
     // in a new process; after a hot reload it still holds the file).
     const sessionId = await $.session.id()
     const startedAt = await $.clock.now()
-    if ((await read($, log)) === null) {
+    const current = await read($, log)
+    if (current === null || !(await $.fs.exists(current.path))) {
       const earlier = saved.logs[sessionId]
       if (earlier !== undefined && (await $.fs.exists(earlier.path))) {
         await update($, log, () => earlier)
@@ -357,7 +360,18 @@ export const register: Register = on => {
       if (!hasMod('session-log')) return Promise.resolve(null)
       const run = writing.then(async () => {
         let file = await read($, log)
-        if (file !== null && !(await $.fs.exists(file.path))) file = null // deleted meanwhile
+        if (file !== null && !(await $.fs.exists(file.path))) {
+          // Moved or deleted meanwhile: state.json may know where it is now (a moved folder).
+          file = null
+          try {
+            const known = (await $.fs.exists(statePath)) ? parseState(await $.fs.read(statePath)).logs[sessionId] : undefined
+            if (known !== undefined && (await $.fs.exists(known.path))) file = known
+          } catch {
+            // Not known: a new log.
+          }
+          const found = file
+          await update($, log, () => found)
+        }
         if (file === null) {
           const dir = joinPath(await $.session.root(), LOG_DIR)
           const names = (await $.fs.exists(dir))
@@ -384,6 +398,18 @@ export const register: Register = on => {
       })
       writing = run.catch(() => undefined)
       return run
+    }
+
+    // Until 0.2.2 Sidekick kept its files in .claude/sidekick/. Moving them is the person's call
+    // (they may be committed), so a project that still has only the old folder is told, once a session.
+    if ((await $.session.turns()) === 0) {
+      try {
+        if ((await $.fs.exists(joinPath(root, OLD_SIDEKICK_DIR))) && !(await $.fs.exists(joinPath(root, SIDEKICK_DIR)))) {
+          $.ui.toast(`Sidekick's folder is now ${SIDEKICK_DIR}/: move ${OLD_SIDEKICK_DIR}/ there to keep its settings and logs.`)
+        }
+      } catch {
+        // Can't tell: say nothing.
+      }
     }
 
     // A reminder from before a reload stands; a new session starts clean.

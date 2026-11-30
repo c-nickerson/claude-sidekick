@@ -1,11 +1,14 @@
-// The session log: one Markdown file per session in .claude/sidekick/sessions/,
+// The session log: one Markdown file per session in .claude/memory/sessions/,
 // named <n>-<slug>.md. Pure: naming, numbering and formatting only;
 // register.tsx reads and writes the files.
 
 import type { Summary } from '../../types'
 
-/** Where the logs go, relative to the session's project root. */
-export const LOG_DIR = '.claude/sidekick/sessions'
+/**
+ * Where the logs go, relative to the session's project root: the project's memory, beside
+ * Sidekick's own folder rather than in it.
+ */
+export const LOG_DIR = '.claude/memory/sessions'
 
 const SLUG_MAX = 40
 

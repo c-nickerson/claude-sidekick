@@ -1,13 +1,18 @@
-// Sidekick's settings and state: two JSON files in <project>/.claude/sidekick/, and nowhere
+// Sidekick's settings and state: JSON files in <project>/.claude/plugins/sidekick/, and nowhere
 // else. Nothing goes to Claude Code's user-level files (no `userConfig`, no `$.store`), so
 // everything Sidekick keeps stays inside the project. Pure helpers: no `$`, no state.
 
 import type { LogFile } from '../../types'
 
+/** Sidekick's folder in the project: everything it keeps is in here. */
+export const SIDEKICK_DIR = '.claude/plugins/sidekick'
+/** Where that folder was until 0.2.2: a project that still has it is told to move it. */
+export const OLD_SIDEKICK_DIR = '.claude/sidekick'
+
 /** What the person sets: one key per setting, any left out takes its default. */
-export const SETTINGS_FILE = '.claude/sidekick/settings.json'
+export const SETTINGS_FILE = `${SIDEKICK_DIR}/settings.json`
 /** What Sidekick remembers between sessions: on/off, and which log each session writes. */
-export const STATE_FILE = '.claude/sidekick/state.json'
+export const STATE_FILE = `${SIDEKICK_DIR}/state.json`
 
 /**
  * Every setting's default. The plugin ships the same values as `settings.default.json`, for
@@ -43,7 +48,7 @@ export function joinPath(root: string, ...parts: string[]): string {
  * Personal settings on top of SETTINGS_FILE, for one person's copy of the project (meant to stay
  * out of git): any key it sets wins over the shared file's.
  */
-export const LOCAL_SETTINGS_FILE = '.claude/sidekick/settings.local.json'
+export const LOCAL_SETTINGS_FILE = `${SIDEKICK_DIR}/settings.local.json`
 
 /** The settings that apply: the shared file's keys, each one the local file also sets taking its value. */
 export function mergeSettings(shared: Settings, local: Settings): Settings {

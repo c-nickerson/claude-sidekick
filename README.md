@@ -41,7 +41,7 @@ installed Sidekick for every project. Then start a new Claude Code session, sinc
 running session keeps the version it started with. `claude plugin list` shows the
 installed version.
 
-An update keeps everything in your project's `.claude/sidekick/`: your settings, your
+An update keeps everything in your project's `.claude/plugins/sidekick/`: your settings, your
 own mascots and the session logs.
 
 ## Documentation

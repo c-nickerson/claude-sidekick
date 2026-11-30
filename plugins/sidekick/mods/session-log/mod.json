@@ -1,6 +1,6 @@
 {
   "format": 1,
   "builtin": true,
-  "description": "Writes a Markdown log of the session to .claude/sidekick/sessions/, one entry per turn.",
+  "description": "Writes a Markdown log of the session to .claude/memory/sessions/, one entry per turn.",
   "settings": []
 }
