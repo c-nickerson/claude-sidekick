@@ -15,6 +15,8 @@ export type Summary = {
   turn: number
   did: string
   next: string
+  /** Bullets for the session log. */
+  log: string[]
   /** When it arrived, ms since the epoch. */
   at: number
   /** Errors, failed commands or tests, reverts and blockers hit on the turn; absent when none. */
@@ -46,6 +48,14 @@ export type Ask = {
   question: string
   answer: string | null
   error: string | null
+}
+
+/** This session's log file. */
+export type LogFile = {
+  /** Absolute path. */
+  path: string
+  number: number
+  slug: string
 }
 
 /**
@@ -89,37 +99,10 @@ export type CacheWatch = {
   stopped: string | null
 }
 
-/** The latest skill run on a forked subagent: after a turn, or by `/sidekick run`. */
-export type SkillRun = {
-  /** The user turn it started in (prompts sent so far). */
-  turn: number
-  /** The skills it was asked to run, without the slash. */
-  skills: string[]
-  /** What started it: `after turn` or `you asked`. */
-  origin: string
-  /** Of those, the ones `$.command.list()` did not list when it started (run anyway). */
-  unlisted: string[]
-  status: 'running' | 'done' | 'failed'
-  /** The forked subagent's id, null when none started. */
-  agentId: string | null
-  /** When it started, ms since the epoch. */
-  startedAt: number
-  /** How long it ran, once it ended. */
-  ms: number | null
-  /** The subagent's reply, clipped; null until it ends. */
-  answer: string | null
-  /** Why it failed or was refused. */
-  error: string | null
-  /** The subagent's usage at its end, as `turn.complete` gave it; null when none came. */
-  usage: { input: number; cacheRead: number; cacheWrite: number; output: number } | null
-  /** Turn ends that started nothing because this run was still going. */
-  skipped: number
-}
-
 declare module 'claude-code' {
   interface PluginState {
     sidekick: {
-      /** Summaries, reminders and skill runs run while true; the mascot sleeps while false. */
+      /** Summaries, reminders and logging run while true; the mascot sleeps while false. */
       enabled: boolean
       /** The mods that are on, in the order they run (the `mods` setting); a switch redraws the pane. */
       mods: Shaped<string[]>
@@ -138,16 +121,18 @@ declare module 'claude-code' {
       summaryError: string | null
       costs: Shaped<ForkCosts>
       ask: Shaped<Ask | null>
+      /** The session log, null until the first entry creates it. */
+      log: Shaped<LogFile | null>
       /** The turn waiting for its summary, null when none. */
       owed: Shaped<Owed | null>
+      /** The session's title (from /rename or a resume), which names the log. */
+      sessionTitle: string | null
       /** The level whose reminder was dismissed this cycle: it stays quiet until a higher one, or a compaction. */
       dismissed: ReminderLevel | null
       /** The context reminder showing in the pane, null when none. */
       reminder: Shaped<Reminder | null>
       /** The cache keep-alive's clock and count; only moves while the keep-warm mod is on. */
       cacheWatch: Shaped<CacheWatch>
-      /** The latest skill run on a forked subagent, null before the first. */
-      skillRun: Shaped<SkillRun | null>
     }
   }
 }

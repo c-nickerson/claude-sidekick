@@ -1,6 +1,7 @@
 {
   "mods": [
     "summaries",
+    "session-log",
     "context-reminders",
     "mascot"
   ],
@@ -15,6 +16,5 @@
   "mascot": "fox",
   "cacheTtl": "5m",
   "keepWarmMaxIdle": 30,
-  "animate": true,
-  "afterTurn": []
+  "animate": true
 }

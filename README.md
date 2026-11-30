@@ -1,10 +1,9 @@
 # Sidekick
 
 A side panel for Claude Code that keeps you company during a session. After each turn
-it shows a short recap of what just happened and what to do next, it nudges you when the
-context window fills up, and it can run your project's own skills on a fork of the
-conversation, in the background. A pixel-art
-mascot keeps you company on top of the pane.
+it shows a short recap of what just happened and what to do next, it keeps a Markdown
+log of the session in your project, and it nudges you when the context window fills up.
+A pixel-art mascot keeps you company on top of the pane.
 
 This repo is a Claude Code plugin marketplace with one plugin, `sidekick`.
 
@@ -26,6 +25,24 @@ claude plugin install sidekick@sidekick --scope project
 Then start Claude Code. The pane opens beside the chat when the terminal is at least
 144 columns wide; `/sidekick` opens it at any width, and `/sidekick help` lists the
 commands.
+
+## Update
+
+In a terminal (not inside Claude Code), from the project's folder:
+
+```
+claude plugin marketplace update sidekick
+claude plugin update sidekick@sidekick --scope project
+```
+
+The first command fetches the newest release from the marketplace; the second updates
+the plugin. Use the scope you installed with: leave out `--scope project` if you
+installed Sidekick for every project. Then start a new Claude Code session, since a
+running session keeps the version it started with. `claude plugin list` shows the
+installed version.
+
+An update keeps everything in your project's `.claude/sidekick/`: your settings, your
+own mascots and the session logs.
 
 ## Documentation
 

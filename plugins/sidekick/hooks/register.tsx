@@ -2,12 +2,12 @@
 // this file: the engine wants `$` spelled at each call site and every state
 // value declared (with literal plugin and key) in the file that uses it.
 // Pure helpers live beside it: mascot.ts (sprites), animation.ts (frames),
-// summary.ts (the fork's prompt and reply), skillrun.ts (skill runs), mods.ts (the switches).
+// summary.ts (the fork's prompt and reply), log.ts (the session log's text), mods.ts (the switches).
 
 import { atom, read, update } from 'claude-code'
 import type { Register, RenderChildren } from 'claude-code'
 
-import type { Ask, CacheTtl, CacheWatch, ForkCosts, Mood, Owed, Reminder, ReminderLevel, SkillRun, Summary } from '../types'
+import type { Ask, CacheTtl, CacheWatch, ForkCosts, LogFile, Mood, Owed, Reminder, ReminderLevel, Summary } from '../types'
 import {
   advance,
   currentSprite,
@@ -21,6 +21,19 @@ import {
   setMascot,
   setMood,
 } from './lib/animation'
+import {
+  appendEntry,
+  commonTags,
+  fileName,
+  header,
+  LOG_DIR,
+  nextNumber,
+  noteEntry,
+  parseFrontMatter,
+  slugify,
+  turnEntry,
+} from './lib/log'
+import type { MetaPatch } from './lib/log'
 import { BUSY_RETRY_MS, PING_PROMPT, duration, isIdleTooLong, pickMaxIdleMs, pickTtl, pingDelay } from './lib/keepalive'
 import { drawable, enabledNames, loadMascots, mascotNamed, mascotOf, originOf } from './lib/mascots'
 import type { Layer } from './lib/mascots'
@@ -28,29 +41,30 @@ import { COLUMNS, ROWS, rasterCells, svgSource } from './lib/sprite'
 import { DEFAULT_THRESHOLDS, isHigher, levelFor, pickThresholds, reminderText } from './lib/reminder'
 import type { Thresholds } from './lib/reminder'
 import { addFork, askPrompt, forkPrompt, parseSummary, shouldSummarize } from './lib/summary'
+import type { LogContext } from './lib/summary'
 import { isBuiltin, modsReport, withMod } from './lib/mods'
 import {
-  SKILL_RUN_MARK,
-  SKILL_RUN_STALE_MS,
-  clipAnswer,
-  parseRunArgs,
-  pickSkills,
-  SKILLS_BLUE,
-  skillRunLine,
-  skillReports,
-  skillRunPrompt,
-  slashList,
-  unlistedSkills,
-  whyText,
-} from './lib/skillrun'
-import { DEFAULT_SETTINGS, SETTINGS_FILE, STATE_FILE, joinPath, parseObject, parseState, pickMods, withKey, withSetting } from './lib/settings'
+  DEFAULT_SETTINGS,
+  LOCAL_SETTINGS_FILE,
+  SETTINGS_FILE,
+  STATE_FILE,
+  joinPath,
+  mergeSettings,
+  parseObject,
+  parseState,
+  pickMods,
+  savesLocally,
+  withKey,
+  withLog,
+  withSetting,
+} from './lib/settings'
 import type { Settings } from './lib/settings'
 
 const PANE = 'sidekick'
 const TITLE = 'Sidekick'
 /** Where the project's own mascots live (see lib/mascots.ts). */
 const MASCOT_FOLDER = '.claude/sidekick/mascots'
-/** Notes shown in the pane (the latest ones). */
+/** Notes shown in the pane; every note is also in the session log. */
 const NOTES_SHOWN = 5
 /** How long the mascot stays happy after a summary arrives. */
 const HAPPY_MS = 2500
@@ -76,14 +90,16 @@ const notes = atom({ plugin: 'sidekick', key: 'notes' } as const, [] as string[]
   shape: 'notes-1',
 })
 const summary = atom({ plugin: 'sidekick', key: 'summary' } as const, null as Summary | null, {
-  shape: 'summary-2',
+  shape: 'summary-3',
 })
 const isSummarizing = atom({ plugin: 'sidekick', key: 'isSummarizing' } as const, false)
 const summaryError = atom({ plugin: 'sidekick', key: 'summaryError' } as const, null as string | null)
 const costs = atom({ plugin: 'sidekick', key: 'costs' } as const, NO_COSTS, { shape: 'costs-1' })
 const ask = atom({ plugin: 'sidekick', key: 'ask' } as const, null as Ask | null, { shape: 'ask-1' })
+const log = atom({ plugin: 'sidekick', key: 'log' } as const, null as LogFile | null, { shape: 'log-1' })
 // A turn ended and its summary isn't done: kept in state so a hot reload can't drop it.
 const owed = atom({ plugin: 'sidekick', key: 'owed' } as const, null as Owed | null, { shape: 'owed-1' })
+const sessionTitle = atom({ plugin: 'sidekick', key: 'sessionTitle' } as const, null as string | null)
 // The level whose suggestion was dismissed: no new one until a higher level or the next cycle.
 const dismissed = atom({ plugin: 'sidekick', key: 'dismissed' } as const, null as ReminderLevel | null)
 const reminder = atom({ plugin: 'sidekick', key: 'reminder' } as const, null as Reminder | null, {
@@ -93,8 +109,6 @@ const reminder = atom({ plugin: 'sidekick', key: 'reminder' } as const, null as 
 // Cache keep-alive: when the cache was last touched, and what pinging has done since.
 const NO_WATCH: CacheWatch = { touchedAt: null, activeAt: null, pings: 0, stopped: null }
 const cacheWatch = atom({ plugin: 'sidekick', key: 'cacheWatch' } as const, NO_WATCH, { shape: 'cacheWatch-1' })
-/** The latest skill run on a forked subagent; null before the first. */
-const skillRun = atom({ plugin: 'sidekick', key: 'skillRun' } as const, null as SkillRun | null, { shape: 'skillRun-1' })
 
 const MOODS: readonly Mood[] = ['idle', 'thinking', 'happy', 'worried', 'alarmed', 'sleeping']
 const MASCOT_OFF = 'The mascot mod is off. /sidekick mod on mascot brings it back.'
@@ -104,9 +118,9 @@ const HELP = [
   '/sidekick close        close the pane',
   '/sidekick on | off     wake Sidekick or put it to sleep',
   '/sidekick ask <q>      ask about the session; the answer shows in the pane',
-  '/sidekick run <skill>  run a skill on a forked subagent; the result shows in the pane',
-  '/sidekick note <text>  add a note to the pane',
-  '/sidekick status       show what Sidekick is doing, what summaries and skill runs cost',
+  '/sidekick note <text>  add a note to the pane and the session log',
+  '/sidekick log          show where this session is logged',
+  '/sidekick status       show what Sidekick is doing and what summaries cost',
   '/sidekick mood <name>  preview an animation: idle, thinking, happy, worried, alarmed',
   '/sidekick mascot       pick a mascot: click one, then press Enter',
   '/sidekick mascot <name>  switch to a mascot',
@@ -159,6 +173,11 @@ let thresholds: Thresholds = DEFAULT_THRESHOLDS
 let checkContext: (() => Promise<void>) | undefined
 /** Puts a plain /compact in the prompt box (Compact now); set by session.start. */
 let prepareCompact: (() => Promise<void>) | undefined
+/**
+ * Appends an entry to the session log, creating the file (named from the
+ * session title, else `nameHint`) on the first entry; set by session.start.
+ */
+let appendLog: ((entry: string, nameHint: string, patch?: MetaPatch) => Promise<LogFile | null>) | undefined
 /** Whether the picker is showing, and which run of its timer is current; set by session.start. */
 let pickerOn = false
 let pickerRun = 0
@@ -175,8 +194,16 @@ let syncMods: (() => Promise<void>) | undefined
 /** The mascot the setting names; resolved once the folders are read. */
 let wantedMascot: string = DEFAULT_SETTINGS.mascot
 
-// The settings, from <project>/.claude/sidekick/settings.json (SETTINGS_FILE), read by
-// session.start (so again on every hot reload). The defaults stand until then.
+// The settings, from <project>/.claude/sidekick/settings.json (SETTINGS_FILE) with
+// settings.local.json (LOCAL_SETTINGS_FILE) on top, read by session.start (so again on every hot
+// reload). The defaults stand until then.
+/** Whether a settings.local.json was read at the last start: /sidekick status says so. */
+let hasLocalSettings = false
+/**
+ * Saves one setting where it will still apply next session: the local file if it sets that key,
+ * else the shared one. Resolves to the file written; set by session.start.
+ */
+let saveSetting: ((key: string, value: unknown) => Promise<string>) | undefined
 let autoOpen = true
 let animate = true
 let lowEffort = false
@@ -194,13 +221,6 @@ let maxIdleMs = pickMaxIdleMs(undefined)
  * width the person dragged it to wins.
  */
 let width: number = DEFAULT_SETTINGS.width
-/** Skills the `afterTurn` setting names: run on a forked subagent after each main turn. */
-let afterTurnSkills: string[] = []
-/**
- * Starts a skill run on a forked subagent (built in session.start). Resolves to null once the
- * subagent is asked for, or to why nothing started: a main turn running, or a run still going.
- */
-let startSkillRun: ((skills: readonly string[], origin: string) => Promise<string | null>) | undefined
 
 /** Takes a new list of mods and what follows from it at once; syncMods does the rest. */
 function setMods(list: readonly string[]): void {
@@ -221,7 +241,6 @@ function applySettings(s: Settings): void {
   cacheTtl = pickTtl(s.cacheTtl)
   maxIdleMs = pickMaxIdleMs(s.keepWarmMaxIdle)
   width = Number.isInteger(s.width) && Number(s.width) > 0 ? Number(s.width) : DEFAULT_SETTINGS.width
-  afterTurnSkills = pickSkills(s.afterTurn)
   thresholds = pickThresholds(s)
 }
 
@@ -234,8 +253,8 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'sidekick',
-      description: 'Talk to Sidekick: open the pane, run a skill, ask, take a note, turn it on/off',
-      argumentHint: '[open|close|on|off|ask <question>|run <skill>|note <text>|status|mood <name>|mascot [name|list]|mods|mod on|off <name>|help]',
+      description: 'Talk to Sidekick: open the pane, ask, take a note, find the log, turn it on/off',
+      argumentHint: '[open|close|on|off|ask <question>|note <text>|log|status|mood <name>|mascot [name|list]|mods|mod on|off <name>|help]',
       // A note can be taken while a turn runs.
       immediate: true,
     })
@@ -243,14 +262,25 @@ export const register: Register = on => {
     // Everything Sidekick keeps is in this project's .claude/sidekick/: nothing outside it.
     const root = await $.session.root()
     const settingsPath = joinPath(root, SETTINGS_FILE)
+    const localPath = joinPath(root, LOCAL_SETTINGS_FILE)
     const statePath = joinPath(root, STATE_FILE)
-    let settingsText: string | undefined
-    try {
-      settingsText = (await $.fs.exists(settingsPath)) ? await $.fs.read(settingsPath) : undefined
-    } catch {
-      settingsText = undefined // unreadable: the defaults
+    const readText = async (path: string): Promise<string | undefined> => {
+      try {
+        return (await $.fs.exists(path)) ? await $.fs.read(path) : undefined
+      } catch {
+        return undefined // unreadable: as if it weren't there
+      }
     }
-    applySettings(parseObject(settingsText))
+    const localText = await readText(localPath)
+    hasLocalSettings = localText !== undefined
+    applySettings(mergeSettings(parseObject(await readText(settingsPath)), parseObject(localText)))
+    saveSetting = async (key, value) => {
+      const local = await readText(localPath)
+      const path = savesLocally(local, key) ? localPath : settingsPath
+      const now = path === localPath ? local : await readText(path)
+      await $.fs.write(path, withSetting(now, key, value))
+      return path
+    }
 
     // The mascot folders: shipped, then this project's. Files are untrusted, so each is
     // checked and a bad one is skipped with a reason.
@@ -308,6 +338,53 @@ export const register: Register = on => {
         : current,
     )
     setMood(shownMood(isOn, await read($, mood)))
+
+    // A resumed session keeps writing to the log it started (state is empty
+    // in a new process; after a hot reload it still holds the file).
+    const sessionId = await $.session.id()
+    const startedAt = await $.clock.now()
+    if ((await read($, log)) === null) {
+      const earlier = saved.logs[sessionId]
+      if (earlier !== undefined && (await $.fs.exists(earlier.path))) {
+        await update($, log, () => earlier)
+      }
+    }
+
+    // One write at a time, in order: each is a read and a rewrite of the file.
+    let writing: Promise<unknown> = Promise.resolve()
+    appendLog = (entry, nameHint, patch = {}) => {
+      // The session-log mod is off: nothing is written, and nothing is wrong.
+      if (!hasMod('session-log')) return Promise.resolve(null)
+      const run = writing.then(async () => {
+        let file = await read($, log)
+        if (file !== null && !(await $.fs.exists(file.path))) file = null // deleted meanwhile
+        if (file === null) {
+          const dir = joinPath(await $.session.root(), LOG_DIR)
+          const names = (await $.fs.exists(dir))
+            ? (await $.fs.list(dir)).filter(entry => entry.kind === 'file').map(entry => entry.name)
+            : []
+          const number = nextNumber(names)
+          const slug = slugify((await read($, sessionTitle)) ?? nameHint)
+          const created: LogFile = { path: joinPath(dir, fileName(number, slug)), number, slug }
+          const model = await $.session.model()
+          await $.fs.write(created.path, header({ number, slug, startedAt, model, sessionId }))
+          await update($, log, () => created)
+          // Remembered so a resumed session keeps writing to it.
+          try {
+            const now = (await $.fs.exists(statePath)) ? await $.fs.read(statePath) : undefined
+            await $.fs.write(statePath, withLog(now, sessionId, created))
+          } catch {
+            // Not remembered: a resumed session starts a new log.
+          }
+          file = created
+        }
+        const text = await $.fs.read(file.path)
+        await $.fs.write(file.path, appendEntry(text, entry, patch, await $.clock.now()))
+        return file
+      })
+      writing = run.catch(() => undefined)
+      return run
+    }
 
     // A reminder from before a reload stands; a new session starts clean.
     if ((await $.session.turns()) === 0) await update($, reminder, () => null)
@@ -392,8 +469,37 @@ export const register: Register = on => {
         await update($, reminder, () => ({ level, percent: shown, note: null }))
         await showMood(level === 'alert' ? 'alarmed' : 'worried')
         $.ui.toast(reminderText(level, shown))
+        appendLog?.(noteEntry(reminderText(level, shown), await $.clock.now()), 'context reminder').catch(
+          (error: unknown) => {
+            $.ui.toast(`Sidekick couldn't write the session log: ${String(error)}`)
+          },
+        )
       } else if (current !== null) {
         await update($, reminder, c => (c === null ? c : { ...c, percent: shown }))
+      }
+    }
+
+    // What the fork is told about the log so far: its summary and open items,
+    // and the tags earlier logs use (read once a session). Never blocks a summary.
+    let vocabulary: string[] | undefined
+    const logContext = async (): Promise<LogContext> => {
+      try {
+        const file = await read($, log)
+        const current =
+          file !== null && (await $.fs.exists(file.path)) ? parseFrontMatter(await $.fs.read(file.path)) : null
+        if (vocabulary === undefined) {
+          const dir = joinPath(await $.session.root(), LOG_DIR)
+          const texts: string[] = []
+          if (await $.fs.exists(dir)) {
+            for (const item of await $.fs.list(dir)) {
+              if (item.kind === 'file' && item.name.endsWith('.md')) texts.push(await $.fs.read(joinPath(dir, item.name)))
+            }
+          }
+          vocabulary = commonTags(texts)
+        }
+        return { summary: current?.meta.summary ?? '', open: current?.meta.open ?? [], tags: vocabulary }
+      } catch {
+        return { summary: '', open: [], tags: [] }
       }
     }
 
@@ -428,13 +534,16 @@ export const register: Register = on => {
       await showMood('thinking')
 
       const started = await $.clock.now()
+      // Until the log has a name, the first summary also names the session.
+      const wantName = (await read($, log)) === null && (await read($, sessionTitle)) === null
       const covers = Math.max(1, coveredTurns)
       coveredTurns = 0
-      const prompt = forkPrompt(answer, covers)
+      const known = await logContext()
+      const prompt = forkPrompt(answer, wantName, covers, undefined, known)
       const result = isLite
         ? await $.model.complete({
             model: liteModel,
-            prompt: forkPrompt(answer, covers, lastPrompt),
+            prompt: forkPrompt(answer, wantName, covers, lastPrompt, known),
             maxTokens: 800,
           })
         : await $.model.fork(lowEffort ? { prompt, effort: 'low' } : { prompt })
@@ -466,10 +575,20 @@ export const register: Register = on => {
 
       const turn = await $.session.turns()
       const at = await $.clock.now()
-      // did and next, plus choices and problems when the reply had any.
-      const done: Summary = { turn, ...parsed, at }
+      const { name, overview, tags, files, commits, open, ...fields } = parsed
+      // `fields` holds did, next and log, plus choices and problems when the reply had any.
+      const done: Summary = { turn, ...fields, at }
+      const patch: MetaPatch = { turn }
+      if (overview !== undefined) patch.summary = overview
+      if (tags !== undefined) patch.tags = tags
+      if (files !== undefined) patch.files = files
+      if (commits !== undefined) patch.commits = commits
+      if (open !== undefined) patch.open = open
       await update($, summary, () => done)
       await update($, summaryError, () => null)
+      appendLog?.(turnEntry(done), name ?? done.did, patch).catch((error: unknown) => {
+        $.ui.toast(`Sidekick couldn't write the session log: ${String(error)}`)
+      })
       await showMood('happy')
       $.clock.after(HAPPY_MS, () => {
         void (async () => {
@@ -576,63 +695,10 @@ export const register: Register = on => {
     }
     await syncMods()
 
-    // Skills on a forked subagent: after a turn (afterTurn), or /sidekick run. One run at a time
-    // and never during a main turn. The subagent's own turn.start
-    // links the run to it, and its turn.complete closes it (see those hooks).
-    startSkillRun = async (skills, origin) => {
-      if (isMainTurnRunning) return 'a turn is running'
-      const now = await $.clock.now()
-      const last = await read($, skillRun)
-      if (last !== null && last.status === 'running' && now - last.startedAt < SKILL_RUN_STALE_MS) {
-        await update($, skillRun, current => (current === null ? current : { ...current, skipped: current.skipped + 1 }))
-        return `${slashList(last.skills)} is still running`
-      }
-      let unlisted: string[] = []
-      try {
-        unlisted = unlistedSkills(skills, (await $.command.list()).map(c => c.name))
-      } catch {
-        unlisted = []
-      }
-      const run: SkillRun = {
-        turn: await $.session.turns(),
-        skills: [...skills],
-        origin,
-        unlisted,
-        status: 'running',
-        agentId: null,
-        startedAt: now,
-        ms: null,
-        answer: null,
-        error: null,
-        usage: null,
-        skipped: 0,
-      }
-      await update($, skillRun, () => run)
-      const isThisRun = (current: SkillRun | null): current is SkillRun => current !== null && current.startedAt === run.startedAt
-      const fail = async (why: string): Promise<string> => {
-        await update($, skillRun, current => (isThisRun(current) ? { ...current, status: 'failed' as const, ms: 0, error: why } : current))
-        return why
-      }
-      try {
-        const spawned = await $.agent.spawn({
-          prompt: skillRunPrompt(skills, whyText(origin)),
-          description: `Sidekick: ${slashList(skills)}`,
-          subagentType: 'fork',
-        })
-        if (spawned.deny !== undefined) return await fail(spawned.deny)
-        const id = spawned.agentId
-        // Its turn.start may have linked it already; the spawn's id is the same one.
-        if (id !== undefined) await update($, skillRun, current => (isThisRun(current) ? { ...current, agentId: id } : current))
-        return null
-      } catch (err) {
-        return await fail(err instanceof Error ? err.message : String(err))
-      }
-    }
-
     // A reload can land right as a turn ends, taking the summary's timer with it:
     // finish whatever the last module left owed.
     const pending = await read($, owed)
-    if (pending !== null && (await read($, enabled)) && hasMod('summaries')) {
+    if (pending !== null && (await read($, enabled)) && (hasMod('summaries') || hasMod('session-log'))) {
       lastAnswer = pending.answer
       pendingTurns = pending.covers
       $.clock.after(0, () => void summarize?.())
@@ -654,9 +720,17 @@ export const register: Register = on => {
     return result
   }).catch(($, e, next) => next(e))
 
-  // Only reads; a hook that fails passes the event on unchanged.
+  // The session's title (set by /rename, or carried by a resume) names the log.
+  // Both only read; a hook that fails passes the event on unchanged.
+  on('classic.SessionStart', async ($, e, next) => {
+    const title = e.session_title
+    if (title !== undefined && title !== '') await update($, sessionTitle, () => title)
+    return next(e)
+  }).catch(($, e, next) => next(e))
   on('classic.UserPromptSubmit', async ($, e, next) => {
     if (typeof e.prompt === 'string') lastPrompt = e.prompt
+    const title = e.session_title
+    if (title !== undefined && title !== '') await update($, sessionTitle, () => title)
     try {
       const mine = (await $.ui.panes()).find(pane => pane.id === PANE)
       wasShown = mine !== undefined && mine.isPlaced && mine.isShown
@@ -668,16 +742,7 @@ export const register: Register = on => {
 
   // While a main-loop turn runs its own requests keep the cache warm: no pings.
   on('turn.start', async ($, e, next) => {
-    if (e.agentId === undefined) {
-      isMainTurnRunning = true
-    } else if (e.text.startsWith(SKILL_RUN_MARK)) {
-      // A skill run's fork has started: its id is how its end is known (the spawn's answer may
-      // not carry one, and may come after this).
-      const id = e.agentId
-      await update($, skillRun, current =>
-        current !== null && current.status === 'running' && current.agentId === null ? { ...current, agentId: id } : current,
-      )
-    }
+    if (e.agentId === undefined) isMainTurnRunning = true
     return next(e)
   }).catch(($, e, next) => next(e))
 
@@ -685,28 +750,6 @@ export const register: Register = on => {
   // background (session.start's closure), so this hook returns at once.
   on('turn.complete', async ($, e, next) => {
     const result = await next(e)
-    // The forked subagent of a skill run has ended: keep what it did and cost.
-    if (e.agentId !== undefined) {
-      const run = await read($, skillRun)
-      if (run !== null && run.status === 'running' && run.agentId === e.agentId) {
-        const now = await $.clock.now()
-        const u = e.usage
-        const isDone = e.reason === 'answer'
-        await update($, skillRun, () => ({
-          ...run,
-          status: isDone ? ('done' as const) : ('failed' as const),
-          ms: now - run.startedAt,
-          answer: isDone ? clipAnswer(e.answer) : null,
-          error: isDone ? null : `the subagent ended: ${e.reason}`,
-          usage:
-            u === undefined
-              ? null
-              : { input: u.input_tokens, cacheRead: u.cache_read_input_tokens, cacheWrite: u.cache_creation_input_tokens, output: u.output_tokens },
-        }))
-        // It read the conversation from the cache: the keep-alive counts from now.
-        await touchCache?.()
-      }
-    }
     if (e.agentId === undefined) {
       isMainTurnRunning = false
       // The turn's last request wrote or read the cache: the keep-alive counts from now.
@@ -731,8 +774,8 @@ export const register: Register = on => {
       }
       // On a timer, so the fork runs after this hook has answered.
       if (await read($, enabled)) {
-        // The turn's recap: a fork, in the background.
-        if (hasMod('summaries')) {
+        // The turn's fork feeds the pane's summary and the session log: it runs if either is on.
+        if (hasMod('summaries') || hasMod('session-log')) {
           pendingTurns++
           // Every Nth turn, and the first one so the pane has something early.
           if (shouldSummarize(pendingTurns, every, (await read($, summary)) !== null)) {
@@ -742,11 +785,6 @@ export const register: Register = on => {
           }
         }
         if (hasMod('context-reminders')) $.clock.after(0, () => void checkContext?.().catch(() => undefined))
-        // The after-turn skills, on a forked subagent in the background (a run still going: skipped).
-        if (afterTurnSkills.length > 0) {
-          const skills = afterTurnSkills
-          $.clock.after(0, () => void startSkillRun?.(skills, 'after turn').catch(() => undefined))
-        }
       }
     }
     return result
@@ -771,6 +809,16 @@ export const register: Register = on => {
     const args = e.args.trim()
     const verb = (args.split(/\s+/)[0] ?? '').toLowerCase()
     const rest = args.slice(verb.length).trim()
+    // Saves a setting; empty when it went to settings.json, else where it went or why it didn't.
+    const savedWhere = async (key: string, value: unknown): Promise<string> => {
+      if (saveSetting === undefined) return ' Not saved: Sidekick is still starting.'
+      try {
+        const path = await saveSetting(key, value)
+        return path.endsWith('settings.local.json') ? ' Saved in settings.local.json, which sets it.' : ''
+      } catch (error) {
+        return ` Not saved (${String(error)}): it lasts until the plugin reloads.`
+      }
+    }
 
     switch (verb) {
       case '':
@@ -799,25 +847,6 @@ export const register: Register = on => {
         }
         setMood(shownMood(isOn, await read($, mood)))
         return { text: isOn ? 'Sidekick is awake.' : 'Sidekick is asleep. /sidekick on wakes it.' }
-      }
-      case 'run': {
-        const usage = 'Usage: /sidekick run <skill> [<skill> ...]: runs skills on a forked subagent; the result shows in the pane.'
-        const parsed = parseRunArgs(rest)
-        if ('problem' in parsed) return { text: rest === '' ? usage : `${usage} (${parsed.problem})` }
-        if (!(await read($, enabled))) return { text: 'Sidekick is asleep. /sidekick on wakes it.' }
-        if (isMainTurnRunning) return { text: 'A turn is running: run it again once the turn ends.' }
-        const going = await read($, skillRun)
-        if (going !== null && going.status === 'running' && (await $.clock.now()) - going.startedAt < SKILL_RUN_STALE_MS) {
-          return { text: `${slashList(going.skills)} is still running: try again when it ends.` }
-        }
-        // Only what the session has: a typo shouldn't cost a fork.
-        const missing = unlistedSkills(parsed.skills, (await $.command.list()).map(c => c.name))
-        if (missing.length > 0) return { text: `No skill named ${slashList(missing)} in this session.` }
-        const skills = parsed.skills
-        void $.ui.open({ id: PANE, title: TITLE, columns: width })
-        // On a timer, not awaited: the spawn is the run's, not this hook's. The pane shows the rest.
-        $.clock.after(0, () => void startSkillRun?.(skills, 'you asked').catch(() => undefined))
-        return { text: `Running ${slashList(skills)} on a forked subagent; the result shows in the Sidekick pane.` }
       }
       case 'ask': {
         if (rest === '') return { text: 'Usage: /sidekick ask <question>' }
@@ -914,21 +943,30 @@ export const register: Register = on => {
         pickerReset()
         await update($, picker, () => false)
         await update($, mascotPick, () => name) // redraws the pane
-        // Saved in the project's settings file so it survives a reload; the switch holds for the session either way.
-        let saved = ''
-        try {
-          const path = joinPath(await $.session.root(), SETTINGS_FILE)
-          const now = (await $.fs.exists(path)) ? await $.fs.read(path) : undefined
-          await $.fs.write(path, withSetting(now, 'mascot', name))
-        } catch (error) {
-          saved = ` Not saved (${String(error)}): it lasts until the plugin reloads.`
-        }
+        // Saved in the project's settings so it survives a reload; the switch holds for the session either way.
+        const saved = await savedWhere('mascot', name)
         return { text: `Sidekick is now the ${name}.${saved}` }
       }
       case 'note': {
         if (rest === '') return { text: 'Usage: /sidekick note <text>' }
         await update($, notes, list => [...list, rest])
+        if (appendLog !== undefined) {
+          const at = await $.clock.now()
+          appendLog(noteEntry(rest, at), rest).catch((error: unknown) => {
+            $.ui.toast(`Sidekick couldn't write the session log: ${String(error)}`)
+          })
+        }
         return { text: `Sidekick noted: ${rest}` }
+      }
+      case 'log': {
+        if (!hasMod('session-log')) return { text: 'The session-log mod is off. /sidekick mod on session-log turns it on.' }
+        const file = await read($, log)
+        return {
+          text:
+            file === null
+              ? 'No session log yet: it starts with the first summary or note.'
+              : `This session is logged in ${file.path}`,
+        }
       }
       case 'status': {
         const isOn = await read($, enabled)
@@ -972,6 +1010,7 @@ export const register: Register = on => {
           )
         }
         lines.push(`Mods: ${modList.length === 0 ? 'none' : modList.join(', ')}.`)
+        if (hasLocalSettings) lines.push('Settings: settings.json, with settings.local.json on top (its keys win).')
         // What the reminder check sees: checked as each turn ends, so it can lag the fill.
         if (hasMod('context-reminders')) {
           const fill = (await $.session.usage()).context.percent
@@ -986,21 +1025,8 @@ export const register: Register = on => {
                   : 'none showing.'),
           )
         }
-        const ran = await read($, skillRun)
-        lines.push(`After-turn skills: ${afterTurnSkills.length === 0 ? 'none' : slashList(afterTurnSkills)}.`)
-        if (ran !== null) {
-          const u = ran.usage
-          lines.push(
-            `Last skill run (turn ${ran.turn}, ${ran.origin}): ${skillRunLine(ran)}` +
-              (u === null
-                ? ''
-                : `, ${thousands(u.cacheRead)} cache-read, ${thousands(u.cacheWrite)} cache-write, ` +
-                  `${thousands(u.input)} uncached, ${thousands(u.output)} output`) +
-              (ran.unlisted.length === 0 ? '' : `; not in the command list: ${slashList(ran.unlisted)}`) +
-              (ran.skipped === 0 ? '' : `; ${ran.skipped} skipped while it ran`) +
-              '.',
-          )
-        }
+        const file = await read($, log)
+        if (hasMod('session-log')) lines.push(file === null ? 'No session log yet.' : `Log: ${file.path}`)
         if (spent.last === null) {
           lines.push('No summaries yet.')
         } else {
@@ -1032,15 +1058,8 @@ export const register: Register = on => {
         if (isOn && name === 'keep-warm') await update($, cacheWatch, () => NO_WATCH)
         setMods(list)
         await syncMods?.()
-        // Saved in the project's settings file; the switch holds for the session either way.
-        let saved = ''
-        try {
-          const path = joinPath(await $.session.root(), SETTINGS_FILE)
-          const now = (await $.fs.exists(path)) ? await $.fs.read(path) : undefined
-          await $.fs.write(path, withSetting(now, 'mods', list))
-        } catch (error) {
-          saved = ` Not saved (${String(error)}): it lasts until the plugin reloads.`
-        }
+        // Saved in the project's settings; the switch holds for the session either way.
+        const saved = await savedWhere('mods', list)
         const when = isOn && name === 'keep-warm' ? ' It starts when your next turn ends.' : ''
         return { text: `The ${name} mod is ${action}.${when}${saved}` }
       }
@@ -1060,7 +1079,7 @@ export const register: Register = on => {
     const failed = await read($, summaryError)
     const asked = await read($, ask)
     const due = await read($, reminder)
-    const ran = await read($, skillRun)
+    const file = await read($, log)
     // Subscribes too: switching a mod on or off redraws the pane without what it drew.
     const shown = await read($, modsOn)
     const showsMod = (name: string): boolean => (Array.isArray(shown) ? shown : modList).includes(name)
@@ -1198,20 +1217,6 @@ export const register: Register = on => {
             {asked.error !== null && <Text dimColor>{str(asked.error)}</Text>}
           </Box>
         ))}
-        {section('skill run', () => ran !== null && (
-          <Box flexDirection="column">
-            {skillReports(ran.skills, ran.answer).map(report => (
-              <Box flexDirection="column">
-                <Text color={SKILLS_BLUE}>{`/${report.name}`}</Text>
-                {ran.status === 'running' && <Text dimColor>running…</Text>}
-                {report.info.map(line => (
-                  <Text>{str(line)}</Text>
-                ))}
-              </Box>
-            ))}
-            {ran.status === 'failed' && <Text color="red">{str(ran.error ?? 'unknown reason')}</Text>}
-          </Box>
-        ))}
         {section('notes', () => noteList.length > 0 && (
           <Box flexDirection="column">
             <Text bold>Notes</Text>
@@ -1220,6 +1225,7 @@ export const register: Register = on => {
             ))}
           </Box>
         ))}
+        {section('log', () => showsMod('session-log') && file !== null && <Text dimColor>Log: {fileName(file.number, file.slug)}</Text>)}
       </Box>
     )
 

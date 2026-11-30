@@ -1,12 +1,12 @@
 {
   "name": "sidekick",
   "owner": { "name": "Cory Nickerson" },
-  "metadata": { "description": "Sidekick, a Claude Code mod: a side panel with turn recaps, next steps, context warnings and skill runs." },
+  "metadata": { "description": "Sidekick, a Claude Code mod: a side panel with turn recaps, next steps, a session log and context warnings." },
   "plugins": [
     {
       "name": "sidekick",
       "source": "./plugins/sidekick",
-      "description": "A side panel that recaps each turn, suggests what to do next, warns as the context fills, and runs your project's skills on a fork after every turn; a pixel-art mascot is optional."
+      "description": "A side panel that recaps each turn, suggests what to do next, keeps a Markdown log of the session, and warns as the context fills; with a pixel-art mascot."
     }
   ]
 }

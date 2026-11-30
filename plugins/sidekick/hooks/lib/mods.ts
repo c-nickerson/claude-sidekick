@@ -20,6 +20,11 @@ export const BUILTIN_MODS: readonly BuiltinMod[] = [
     settings: ['summaryMode', 'summaryModel', 'summaryEffort', 'summaryEvery'],
   },
   {
+    name: 'session-log',
+    description: 'Writes a Markdown log of the session to .claude/sidekick/sessions/, one entry per turn.',
+    settings: [],
+  },
+  {
     name: 'context-reminders',
     description: 'Suggests /compact when the context window fills past the caution and alert levels.',
     settings: ['cautionPercent', 'alertPercent'],

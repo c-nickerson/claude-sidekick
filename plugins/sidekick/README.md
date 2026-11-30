@@ -1,9 +1,9 @@
 # Sidekick
 
 A side panel for Claude Code that keeps you company during a session. After each
-turn it shows a short recap of what just happened and what to do next, it nudges
-you when the context window fills up, and it can run your project's own skills on a
-fork of the conversation, in the background.
+turn it shows a short recap of what just happened and what to do next, it keeps a
+Markdown log of the session in your project, and it nudges you when the context
+window fills up.
 A pixel-art mascot (ten to choose from, or draw your own) sits on top of the pane.
 
 Sidekick is a Claude Code **mod** (a plugin of function hooks). The mod API is early
@@ -12,7 +12,7 @@ access and changes between releases; it was built against Claude Code 2.1.322.
 ## What it does
 
 - **Pane** beside the chat: the latest turn recap and a "Next" line, context
-  reminders, the last skill run, and your notes.
+  reminders, your notes, and the name of this session's log.
 - **Turn summaries.** By default each summary is a fork of the conversation, so it
   reads the main thread's prompt cache instead of paying for the whole transcript
   again. A `lite` mode sends a short digest to a small model instead.
@@ -21,11 +21,11 @@ access and changes between releases; it was built against Claude Code 2.1.322.
   with two actions: **Compact now** puts `/compact` in the prompt box for you to
   send, and **Dismiss** hides it until a higher threshold or the next compaction
   cycle. Each threshold fires once per cycle.
-- **Skills on a fork.** Skills your project has run on a forked subagent: a
-  background copy of the conversation with your session's tools. After each turn
-  (the `afterTurn` setting) or when you ask (`/sidekick run <skill>`). Each step a
-  skill takes reads the conversation from the prompt cache, so it costs about one
-  turn summary per step.
+- **Session log** (`session-log`). One Markdown file per session in
+  `.claude/sidekick/sessions/`, `<n>-<name>.md`, with an entry per turn and front
+  matter (summary, tags, files, commits, open items) for finding a session later.
+  The same fork that writes the recap writes the log's lines, so it costs no extra
+  model call. `/sidekick log` shows where; `/sidekick mod off session-log` stops it.
 
 - **Mascot** (`mascot`). A pixel-art mascot on top of the pane that animates in
   the terminal: thinking while a recap runs, happy when it arrives, worried or
@@ -52,8 +52,8 @@ claude plugin marketplace add c-nickerson/claude-sidekick --scope project
 claude plugin install sidekick@sidekick --scope project
 ```
 
-`claude plugin update sidekick@sidekick` fetches a newer release. To try it without
-installing, clone [the repo](https://github.com/c-nickerson/claude-sidekick) and load the folder directly:
+To try it without installing, clone [the repo](https://github.com/c-nickerson/claude-sidekick)
+and load the folder directly:
 
 ```
 claude --plugin-dir /path/to/claude-sidekick/plugins/sidekick
@@ -61,6 +61,27 @@ claude --plugin-dir /path/to/claude-sidekick/plugins/sidekick
 
 The pane opens at startup when the terminal is 144 columns wide or more. Run
 `/sidekick` to open it at any width.
+
+## Update
+
+In a terminal (not inside Claude Code), from the project's folder:
+
+```
+claude plugin marketplace update sidekick
+claude plugin update sidekick@sidekick --scope project
+```
+
+The first command fetches the newest release from the marketplace; the second updates
+the plugin. Use the scope you installed with: leave out `--scope project` if you
+installed Sidekick for every project. Then start a new Claude Code session, since a
+running session keeps the version it started with. `claude plugin list` shows the
+installed version.
+
+An update keeps everything in your project's `.claude/sidekick/`: your settings, your
+own mascots and the session logs.
+
+If you load it from a clone with `--plugin-dir`, pull the clone instead; a running
+session picks up the new files.
 
 ## The `/sidekick` command
 
@@ -70,8 +91,8 @@ The pane opens at startup when the terminal is 144 columns wide or more. Run
 | `/sidekick close` | Close the pane |
 | `/sidekick on` / `off` | Wake Sidekick or put it to sleep (remembered in the project) |
 | `/sidekick ask <question>` | Ask about the session; the answer shows in the pane |
-| `/sidekick run <skill>` | Run skills the session has on a forked subagent; the result shows in the pane |
-| `/sidekick note <text>` | Add a note to the pane |
+| `/sidekick note <text>` | Add a note to the pane and the session log |
+| `/sidekick log` | Show where this session is logged |
 | `/sidekick status` | Show what Sidekick is doing and what summaries cost |
 | `/sidekick mood <name>` | Preview an animation (idle, thinking, happy, worried, alarmed, sleeping) |
 | `/sidekick mods` | List the mods: which are on, in what order, and what each does |
@@ -84,10 +105,12 @@ The pane opens at startup when the terminal is 144 columns wide or more. Run
 Set these in your project's `.claude/sidekick/settings.json` (plain JSON, one key per
 setting; leave a key out for its default). Nothing is stored outside the project.
 `settings.default.json` in this folder lists every setting at its default: copy it to start.
+For settings of your own, `.claude/sidekick/settings.local.json` takes the same keys and wins
+over `settings.json` key by key (add it to your `.gitignore`).
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `mods` | `summaries`, `context-reminders`, `mascot` | The mods that are on, in the order they run. Also available: `keep-warm`. A mod that isn't listed is off |
+| `mods` | `summaries`, `session-log`, `context-reminders`, `mascot` | The mods that are on, in the order they run. Also available: `keep-warm`. A mod that isn't listed is off |
 | `autoOpen` | on | Open the pane when a session starts |
 | `width` | 40 | Columns the pane asks for when docked beside the chat |
 | `summaryMode` | `fork` | `fork` summarizes on the session's model from its cache; `lite` sends a digest to a small model |
@@ -100,7 +123,6 @@ setting; leave a key out for its default). Nothing is stored outside the project
 | `cacheTtl` | `5m` | For `keep-warm`: how long your cache lives after its last use, `5m` or `1h`. |
 | `keepWarmMaxIdle` | 30 | For `keep-warm`: minutes after your last turn at which pinging stops. |
 | `animate` | on | Let the mascot blink and move |
-| `afterTurn` | none | Skills your project has (names without the slash, up to 5) to run after each turn on a forked subagent, in the background |
 
 ## Mascots
 

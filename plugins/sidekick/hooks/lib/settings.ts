@@ -2,9 +2,11 @@
 // else. Nothing goes to Claude Code's user-level files (no `userConfig`, no `$.store`), so
 // everything Sidekick keeps stays inside the project. Pure helpers: no `$`, no state.
 
+import type { LogFile } from '../../types'
+
 /** What the person sets: one key per setting, any left out takes its default. */
 export const SETTINGS_FILE = '.claude/sidekick/settings.json'
-/** What Sidekick remembers between sessions: whether it is on. */
+/** What Sidekick remembers between sessions: on/off, and which log each session writes. */
 export const STATE_FILE = '.claude/sidekick/state.json'
 
 /**
@@ -12,7 +14,7 @@ export const STATE_FILE = '.claude/sidekick/state.json'
  * reference only (Sidekick never reads that file); `node tools/test.mjs` fails if they differ.
  */
 export const DEFAULT_SETTINGS = {
-  mods: ['summaries', 'context-reminders', 'mascot'],
+  mods: ['summaries', 'session-log', 'context-reminders', 'mascot'],
   autoOpen: true,
   width: 40,
   summaryMode: 'fork',
@@ -25,17 +27,35 @@ export const DEFAULT_SETTINGS = {
   cacheTtl: '5m',
   keepWarmMaxIdle: 30,
   animate: true,
-  afterTurn: [],
 } as const
 
 export type Settings = Readonly<Record<string, unknown>>
-export type State = { enabled: boolean }
+export type State = { enabled: boolean; logs: Readonly<Record<string, LogFile>> }
 
 /** `parts` joined onto `root` with the root's own separator (\ on Windows). */
 export function joinPath(root: string, ...parts: string[]): string {
   const sep = root.includes('\\') ? '\\' : '/'
   const tail = parts.join('/').split('/').filter(part => part !== '')
   return [root.replace(/[\\/]+$/, ''), ...tail].join(sep)
+}
+
+/**
+ * Personal settings on top of SETTINGS_FILE, for one person's copy of the project (meant to stay
+ * out of git): any key it sets wins over the shared file's.
+ */
+export const LOCAL_SETTINGS_FILE = '.claude/sidekick/settings.local.json'
+
+/** The settings that apply: the shared file's keys, each one the local file also sets taking its value. */
+export function mergeSettings(shared: Settings, local: Settings): Settings {
+  return { ...shared, ...local }
+}
+
+/**
+ * Whether a key Sidekick changes (`/sidekick mascot`, `/sidekick mod`) is saved in the local
+ * file: only when that file already sets it, since its value would otherwise hide the change.
+ */
+export function savesLocally(localText: string | undefined, key: string): boolean {
+  return Object.prototype.hasOwnProperty.call(parseObject(localText), key)
 }
 
 /** A JSON object from a file's text; missing, broken or not an object reads as `{}`. */
@@ -60,10 +80,10 @@ const RETIRED: readonly (readonly [key: string, mod: string | null])[] = [
 ]
 
 /**
- * Built-in mods that were removed (0.2.0: the session log and the usage log).
- * A `mods` list that still names one skips it.
+ * Built-in mods that were removed (0.2.0: the usage log). A `mods` list that still names one
+ * skips it.
  */
-export const REMOVED_MODS: readonly string[] = ['session-log', 'usage-log']
+export const REMOVED_MODS: readonly string[] = ['usage-log']
 
 /**
  * The mods that are on, in the order they run: the `mods` list as written (names trimmed, each
@@ -98,8 +118,26 @@ export function withKey(text: string | undefined, key: string, value: unknown): 
   return `${JSON.stringify({ ...parseObject(text), [key]: value }, null, 2)}\n`
 }
 
-/** The state file read leniently: on unless it says `false`. Keys it doesn't know are left alone. */
+const isLogFile = (value: unknown): value is LogFile =>
+  typeof value === 'object' &&
+  value !== null &&
+  typeof (value as LogFile).path === 'string' &&
+  typeof (value as LogFile).number === 'number' &&
+  typeof (value as LogFile).slug === 'string'
+
+/** The state file read leniently: on unless it says `false`, and only well-formed log entries. */
 export function parseState(text: string | undefined): State {
-  return { enabled: parseObject(text).enabled !== false }
+  const raw = parseObject(text)
+  const logs: Record<string, LogFile> = {}
+  const listed = raw.logs
+  if (typeof listed === 'object' && listed !== null) {
+    for (const [id, file] of Object.entries(listed)) if (isLogFile(file)) logs[id] = file
+  }
+  return { enabled: raw.enabled !== false, logs }
+}
+
+/** The state file's text with this session's log recorded. */
+export function withLog(text: string | undefined, sessionId: string, file: LogFile): string {
+  return withKey(text, 'logs', { ...parseState(text).logs, [sessionId]: file })
 }
 
