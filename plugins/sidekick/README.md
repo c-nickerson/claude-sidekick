@@ -4,7 +4,7 @@ A side panel for Claude Code that keeps you company during a session. After each
 turn it shows a short recap of what just happened and what to do next, it nudges
 you when the context window fills up, and it can run your project's own skills on a
 fork of the conversation, in the background.
-A pixel-art mascot (ten to choose from, or draw your own) is yours to switch on.
+A pixel-art mascot (ten to choose from, or draw your own) sits on top of the pane.
 
 Sidekick is a Claude Code **mod** (a plugin of function hooks). The mod API is early
 access and changes between releases; it was built against Claude Code 2.1.322.
@@ -27,11 +27,12 @@ access and changes between releases; it was built against Claude Code 2.1.322.
   skill takes reads the conversation from the prompt cache, so it costs about one
   turn summary per step.
 
-Off until you switch them on with `/sidekick mod on <name>`:
-
 - **Mascot** (`mascot`). A pixel-art mascot on top of the pane that animates in
   the terminal: thinking while a recap runs, happy when it arrives, worried or
-  alarmed as the context fills.
+  alarmed as the context fills. `/sidekick mod off mascot` hides it.
+
+Off until you switch it on with `/sidekick mod on keep-warm`:
+
 - **Cache keep-alive** (`keep-warm`). Pings the prompt cache shortly before it would
   lapse while you're away, so your next turn doesn't pay to write it again.
 
@@ -86,7 +87,7 @@ setting; leave a key out for its default). Nothing is stored outside the project
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `mods` | `summaries`, `context-reminders` | The mods that are on, in the order they run. Also available: `mascot` and `keep-warm`. A mod that isn't listed is off |
+| `mods` | `summaries`, `context-reminders`, `mascot` | The mods that are on, in the order they run. Also available: `keep-warm`. A mod that isn't listed is off |
 | `autoOpen` | on | Open the pane when a session starts |
 | `width` | 40 | Columns the pane asks for when docked beside the chat |
 | `summaryMode` | `fork` | `fork` summarizes on the session's model from its cache; `lite` sends a digest to a small model |

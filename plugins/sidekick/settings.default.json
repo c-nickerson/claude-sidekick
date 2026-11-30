@@ -1,7 +1,8 @@
 {
   "mods": [
     "summaries",
-    "context-reminders"
+    "context-reminders",
+    "mascot"
   ],
   "autoOpen": true,
   "width": 40,

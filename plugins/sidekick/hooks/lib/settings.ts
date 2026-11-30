@@ -12,7 +12,7 @@ export const STATE_FILE = '.claude/sidekick/state.json'
  * reference only (Sidekick never reads that file); `node tools/test.mjs` fails if they differ.
  */
 export const DEFAULT_SETTINGS = {
-  mods: ['summaries', 'context-reminders'],
+  mods: ['summaries', 'context-reminders', 'mascot'],
   autoOpen: true,
   width: 40,
   summaryMode: 'fork',

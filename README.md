@@ -4,7 +4,7 @@ A side panel for Claude Code that keeps you company during a session. After each
 it shows a short recap of what just happened and what to do next, it nudges you when the
 context window fills up, and it can run your project's own skills on a fork of the
 conversation, in the background. A pixel-art
-mascot is yours to switch on.
+mascot keeps you company on top of the pane.
 
 This repo is a Claude Code plugin marketplace with one plugin, `sidekick`.
 
