@@ -1,4 +1,8 @@
 {
+  "mods": [
+    "summaries",
+    "context-reminders"
+  ],
   "autoOpen": true,
   "width": 40,
   "summaryMode": "fork",
@@ -8,9 +12,8 @@
   "cautionPercent": 50,
   "alertPercent": 75,
   "mascot": "fox",
-  "trackUsage": false,
-  "keepCacheWarm": false,
   "cacheTtl": "5m",
   "keepWarmMaxIdle": 30,
-  "animate": true
+  "animate": true,
+  "afterTurn": []
 }

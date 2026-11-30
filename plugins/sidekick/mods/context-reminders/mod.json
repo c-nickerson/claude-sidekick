@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "builtin": true,
+  "description": "Suggests /compact when the context window fills past the caution and alert levels.",
+  "settings": [
+    "cautionPercent",
+    "alertPercent"
+  ]
+}

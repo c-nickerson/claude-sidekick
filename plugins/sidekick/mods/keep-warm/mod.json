@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "builtin": true,
+  "description": "Pings the prompt cache shortly before it lapses while you are away.",
+  "settings": [
+    "cacheTtl",
+    "keepWarmMaxIdle"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "builtin": true,
+  "description": "Sums up each turn in the pane: what happened, the next step, any problems, and choices as buttons.",
+  "settings": [
+    "summaryMode",
+    "summaryModel",
+    "summaryEffort",
+    "summaryEvery"
+  ]
+}

@@ -1,31 +1,39 @@
 # Sidekick
 
-A side panel for Claude Code with a pixel-art mascot (ten to choose from, or draw your own) that keeps you company during a
-session. After each turn it shows a short summary of what just happened and what to
-do next, nudges you when the context window fills up, and writes a running log of
-the session to your project.
+A side panel for Claude Code that keeps you company during a session. After each
+turn it shows a short recap of what just happened and what to do next, it nudges
+you when the context window fills up, and it can run your project's own skills on a
+fork of the conversation, in the background.
+A pixel-art mascot (ten to choose from, or draw your own) is yours to switch on.
 
 Sidekick is a Claude Code **mod** (a plugin of function hooks). The mod API is early
 access and changes between releases; it was built against Claude Code 2.1.322.
 
 ## What it does
 
-- **Pane** beside the chat: the mascot on top, then the latest turn summary and a
-  "Next" line, context reminders, and your notes. It animates in the terminal and
-  draws a still image on other surfaces.
+- **Pane** beside the chat: the latest turn recap and a "Next" line, context
+  reminders, the last skill run, and your notes.
 - **Turn summaries.** By default each summary is a fork of the conversation, so it
   reads the main thread's prompt cache instead of paying for the whole transcript
   again. A `lite` mode sends a short digest to a small model instead.
 - **Context reminders.** When the context window crosses the caution (50%) and
-  alert (75%) thresholds, the mascot turns worried or alarmed, a toast appears, and
-  a **Suggestion** appears under Next with two actions: **Compact now** puts
-  `/compact` in the prompt box for you to send, and **Dismiss** hides it (and calms
-  the mascot) until a higher threshold or the next compaction cycle. Each threshold
-  fires once per cycle.
-- **Session log.** One Markdown file per session in
-  `.claude/sidekick/sessions/<n>-<session-name>.md`, numbered from 1 and appended to
-  after every turn. The files are plain text for you and for future Claude
-  sessions to read; commit them if you want to keep them.
+  alert (75%) thresholds, a toast appears, and a **Suggestion** appears under Next
+  with two actions: **Compact now** puts `/compact` in the prompt box for you to
+  send, and **Dismiss** hides it until a higher threshold or the next compaction
+  cycle. Each threshold fires once per cycle.
+- **Skills on a fork.** Skills your project has run on a forked subagent: a
+  background copy of the conversation with your session's tools. After each turn
+  (the `afterTurn` setting) or when you ask (`/sidekick run <skill>`). Each step a
+  skill takes reads the conversation from the prompt cache, so it costs about one
+  turn summary per step.
+
+Off until you switch them on with `/sidekick mod on <name>`:
+
+- **Mascot** (`mascot`). A pixel-art mascot on top of the pane that animates in
+  the terminal: thinking while a recap runs, happy when it arrives, worried or
+  alarmed as the context fills.
+- **Cache keep-alive** (`keep-warm`). Pings the prompt cache shortly before it would
+  lapse while you're away, so your next turn doesn't pay to write it again.
 
 ## Install and run
 
@@ -60,12 +68,13 @@ The pane opens at startup when the terminal is 144 columns wide or more. Run
 | `/sidekick` | Open the pane |
 | `/sidekick close` | Close the pane |
 | `/sidekick on` / `off` | Wake Sidekick or put it to sleep (remembered in the project) |
-| `/sidekick now` | Summarize the last turn now |
 | `/sidekick ask <question>` | Ask about the session; the answer shows in the pane |
-| `/sidekick note <text>` | Add a note to the pane and the session log |
-| `/sidekick log` | Show where this session is logged |
+| `/sidekick run <skill>` | Run skills the session has on a forked subagent; the result shows in the pane |
+| `/sidekick note <text>` | Add a note to the pane |
 | `/sidekick status` | Show what Sidekick is doing and what summaries cost |
 | `/sidekick mood <name>` | Preview an animation (idle, thinking, happy, worried, alarmed, sleeping) |
+| `/sidekick mods` | List the mods: which are on, in what order, and what each does |
+| `/sidekick mod on\|off <name>` | Switch a mod on or off (saved in the `mods` setting) |
 | `/sidekick mascot [name\|list]` | Open the mascot picker (click one to put its command in the prompt box), switch to `name`, or list them. The choice is saved in the `mascot` setting. Your own mascots are JSON files: see [Mascots](#mascots) |
 | `/sidekick help` | List the commands |
 
@@ -77,6 +86,7 @@ setting; leave a key out for its default). Nothing is stored outside the project
 
 | Setting | Default | What it does |
 | --- | --- | --- |
+| `mods` | `summaries`, `context-reminders` | The mods that are on, in the order they run. Also available: `mascot` and `keep-warm`. A mod that isn't listed is off |
 | `autoOpen` | on | Open the pane when a session starts |
 | `width` | 40 | Columns the pane asks for when docked beside the chat |
 | `summaryMode` | `fork` | `fork` summarizes on the session's model from its cache; `lite` sends a digest to a small model |
@@ -86,11 +96,10 @@ setting; leave a key out for its default). Nothing is stored outside the project
 | `cautionPercent` | 50 | Context fill that first suggests `/compact` |
 | `alertPercent` | 75 | Context fill that urges `/compact` |
 | `mascot` | `fox` | Which mascot to draw: one of the shipped ten (`fox`, `robot`, `jellyfish`, `axolotl`, `ghost`, `owl`, `duck`, `cat`, `dragon`, `dog`) or one of your own (`/sidekick mascot` switches it live) |
-| `trackUsage` | off | For testing: write every call's token counts (the main session's and Sidekick's) to `.claude/sidekick/usage/<session id>.md` |
-| `keepCacheWarm` | off | Ping the prompt cache with a tiny fork 30 seconds before it would expire while you're away. See [Keeping the cache warm](#keeping-the-cache-warm). |
-| `cacheTtl` | `5m` | How long your cache lives after its last use: `5m` or `1h`. |
-| `keepWarmMaxIdle` | 30 | Minutes after your last turn at which pinging stops. |
+| `cacheTtl` | `5m` | For `keep-warm`: how long your cache lives after its last use, `5m` or `1h`. |
+| `keepWarmMaxIdle` | 30 | For `keep-warm`: minutes after your last turn at which pinging stops. |
 | `animate` | on | Let the mascot blink and move |
+| `afterTurn` | none | Skills your project has (names without the slash, up to 5) to run after each turn on a forked subagent, in the background |
 
 ## Mascots
 
@@ -123,7 +132,7 @@ frame counts) before anything is drawn. A file that fails is skipped, never draw
 ## Keeping the cache warm
 
 The prompt cache lapses a few minutes after its last use, and the next turn then pays
-to write the whole conversation again. With `keepCacheWarm` on, Sidekick pings the
+to write the whole conversation again. With the `keep-warm` mod on (`/sidekick mod on keep-warm`), Sidekick pings the
 cache about 30 seconds before it would lapse while you're away: a tiny fork that
 re-reads the conversation at the cache-read rate.
 

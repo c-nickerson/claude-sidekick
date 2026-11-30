@@ -57,15 +57,10 @@ function clip(text: string): string {
  * The one message the fork answers. The fork replays the main thread's last
  * request, which does not hold the turn's final reply, so the reply rides
  * along here. It asks for haste in words (no tools, no deliberation) so the
- * fork can leave effort unset and still read the main thread's cache.
+ * fork can leave effort unset and still read the main thread's cache. A `lite`
+ * summary, which can't see the session, also gets the user's last prompt.
  */
-export function forkPrompt(
-  answer: string,
-  wantName = false,
-  covers = 1,
-  userPrompt?: string,
-  known?: LogContext,
-): string {
+export function forkPrompt(answer: string, covers = 1, userPrompt?: string): string {
   const span = covers > 1 ? `the last ${covers} turns` : 'this turn'
   const reply = answer.trim()
   const shown =
@@ -86,18 +81,7 @@ export function forkPrompt(
     'CHOICES: <none, unless 2 or 3 clearly different next steps are open; then leave this empty and give one line each below>',
     "- <button label, at most 5 words> | <the prompt to send, in the user's voice, at most 25 words>",
     `PROBLEMS: <errors, failed commands or tests, reverted attempts or blockers hit in ${span}, separated by " | ", at most 3, or none>`,
-    'LOG:',
-    '- <2 to 4 short bullets for a session log: decisions, files changed, open questions>',
-    ...(wantName
-      ? ['NAME: <2 to 4 words naming what this whole session is about, kebab-case, e.g. project-init>']
-      : []),
-    'SUMMARY: <one sentence, at most 30 words: what this whole session is about and where it stands>',
-    'TAGS: <2 to 5 lowercase kebab-case topic words, comma-separated, for finding this session later>',
-    `FILES: <comma-separated repo paths created or changed in ${span}, or none>`,
-    `COMMITS: <short git hashes of commits made in ${span}, comma-separated, or none>`,
-    'OPEN: <unresolved questions or unfinished work, separated by " | ", or none>',
     '',
-    ...(known === undefined ? [] : contextLines(known)),
     ...(userPrompt === undefined
       ? []
       : [
@@ -114,43 +98,16 @@ export function forkPrompt(
   ].join('\n')
 }
 
-/** What the session log already says, so the fork can update it rather than start over. */
-export type LogContext = {
-  summary: string
-  open: string[]
-  /** Tags used in earlier logs, most used first. */
-  tags: string[]
-}
-
-function contextLines(known: LogContext): string[] {
-  const lines: string[] = []
-  if (known.summary !== '') lines.push(`The session log's summary so far: ${known.summary}`)
-  if (known.open.length > 0) lines.push(`Its open items so far: ${known.open.join(' | ')}`)
-  if (known.tags.length > 0) lines.push(`Reuse these tags when they fit: ${known.tags.join(', ')}`)
-  if (lines.length > 0) lines.push('SUMMARY and OPEN replace those: keep what still holds.', '')
-  return lines
-}
-
 export type ParsedSummary = {
   did: string
   next: string
-  log: string[]
-  /** The session's name, when the prompt asked for one and the reply gave it. */
-  name?: string
-  /** The whole session in a sentence (the log's `summary`). */
-  overview?: string
-  tags?: string[]
-  files?: string[]
-  commits?: string[]
   /** Two or three next steps as buttons; absent when the reply gave fewer than two. */
   choices?: Choice[]
   /** What went wrong on the turn; absent when the reply said none. */
   problems?: string[]
-  /** Empty when the reply said there is nothing open. */
-  open?: string[]
 }
 
-/** Reads the fork's reply; undefined when it holds nothing usable. */
+/** Reads the fork's reply; undefined when it holds nothing usable. Fields it doesn't know are skipped. */
 export function parseSummary(text: string): ParsedSummary | undefined {
   const lines = text
     .split(/\r?\n/)
@@ -159,56 +116,33 @@ export function parseSummary(text: string): ParsedSummary | undefined {
 
   let did = ''
   let next = ''
-  let name: string | undefined
-  let overview: string | undefined
-  let tags: string[] | undefined
-  let files: string[] | undefined
-  let commits: string[] | undefined
   const choices: Choice[] = []
   let problems: string[] | undefined
-  let open: string[] | undefined
-  const log: string[] = []
-  let inLog = false
   let inChoices = false
 
   for (const line of lines) {
-    const field = /^\**(DID|NEXT|LOG|NAME|SUMMARY|TAGS|FILES|COMMITS|OPEN|CHOICES|PROBLEMS)\**\s*:\s*(.*)$/i.exec(line)
+    const field = /^\**([A-Z]+)\**\s*:\s*(.*)$/i.exec(line)
     if (field !== null) {
       const key = field[1]!.toUpperCase()
       const value = field[2]!.trim()
-      inLog = key === 'LOG'
       inChoices = key === 'CHOICES'
       if (key === 'DID') did = value
       else if (key === 'NEXT') next = value
-      else if (key === 'NAME') name = value === '' ? undefined : value
-      else if (key === 'SUMMARY') overview = value === '' ? undefined : value.slice(0, 240)
-      else if (key === 'TAGS') tags = splitList(value, ',').map(toTag).filter(tag => tag !== '').slice(0, 5)
-      else if (key === 'FILES') files = splitList(value, ',').map(toPath).filter(path => path !== '').slice(0, 8)
-      else if (key === 'COMMITS') commits = splitList(value, ',').map(toCommit).filter(hash => hash !== '').slice(0, 8)
       else if (key === 'CHOICES') pushChoice(choices, value)
       else if (key === 'PROBLEMS') problems = splitList(value, '|').map(item => item.slice(0, 160)).slice(0, 3)
-      else if (key === 'OPEN') open = splitList(value, '|').map(item => item.slice(0, 160)).slice(0, 4)
-      else if (value !== '') log.push(stripBullet(value))
       continue
     }
-    if (inLog) log.push(stripBullet(line))
-    else if (inChoices) pushChoice(choices, line)
+    if (inChoices) pushChoice(choices, line)
   }
 
   // No DID and no NEXT: the reply ignored the format (a refusal, say). Its first
   // line is not a summary, so it is reported as a failure rather than shown as one.
   if (did === '' && next === '') return undefined
 
-  const summary: ParsedSummary = { did, next, log: log.filter(item => item !== '').slice(0, 6) }
-  if (name !== undefined) summary.name = name
-  if (overview !== undefined) summary.overview = overview
-  if (tags !== undefined) summary.tags = tags
-  if (files !== undefined) summary.files = files
-  if (commits !== undefined) summary.commits = commits
+  const summary: ParsedSummary = { did, next }
   // One option is just the next step: buttons are for a choice between several.
   if (choices.length >= 2) summary.choices = choices.slice(0, 3)
   if (problems !== undefined && problems.length > 0) summary.problems = problems
-  if (open !== undefined) summary.open = open
   return summary
 }
 
@@ -229,23 +163,6 @@ function splitList(value: string, separator: ',' | '|'): string[] {
     .split(separator)
     .map(item => item.trim())
     .filter(item => item !== '')
-}
-
-function toTag(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-}
-
-/** A short or full git hash, lowercased; anything else is dropped. */
-function toCommit(text: string): string {
-  const hash = text.replace(/[`'"]/g, '').trim().toLowerCase()
-  return /^[0-9a-f]{7,40}$/.test(hash) ? hash.slice(0, 7) : ''
-}
-
-function toPath(text: string): string {
-  return text.replace(/[`'"]/g, '').replace(/\\/g, '/').trim()
 }
 
 function stripBullet(line: string): string {

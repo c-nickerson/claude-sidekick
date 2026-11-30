@@ -1,9 +1,10 @@
 # Sidekick
 
-A side panel for Claude Code with a pixel-art mascot that keeps you company during a
-session. After each turn it shows a short summary of what just happened and what to do
-next, nudges you when the context window fills up, and writes a running log of the
-session to your project.
+A side panel for Claude Code that keeps you company during a session. After each turn
+it shows a short recap of what just happened and what to do next, it nudges you when the
+context window fills up, and it can run your project's own skills on a fork of the
+conversation, in the background. A pixel-art
+mascot is yours to switch on.
 
 This repo is a Claude Code plugin marketplace with one plugin, `sidekick`.
 
