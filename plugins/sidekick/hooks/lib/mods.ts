@@ -9,6 +9,8 @@
 export type BuiltinMod = {
   readonly name: string
   readonly description: string
+  /** A few words for /sidekick config, beside the mod's switch. */
+  readonly short: string
   /** The settings in settings.json this mod reads. */
   readonly settings: readonly string[]
 }
@@ -16,26 +18,31 @@ export type BuiltinMod = {
 export const BUILTIN_MODS: readonly BuiltinMod[] = [
   {
     name: 'summaries',
+    short: 'turn recaps',
     description: 'Sums up each turn in the pane: what happened, the next step, any problems, and choices as buttons.',
     settings: ['summaryMode', 'summaryModel', 'summaryEffort', 'summaryEvery'],
   },
   {
     name: 'session-log',
+    short: 'the session log',
     description: 'Writes a Markdown log of the session to .claude/memory/sessions/, one entry per turn.',
     settings: [],
   },
   {
     name: 'context-reminders',
+    short: 'suggest /compact',
     description: 'Suggests /compact when the context window fills past the caution and alert levels.',
     settings: ['cautionPercent', 'alertPercent'],
   },
   {
     name: 'mascot',
-    description: 'The animated mascot at the top of the pane, its moods, and /sidekick mascot.',
+    short: 'the mascot',
+    description: 'The animated mascot at the top of the pane, and its moods.',
     settings: ['mascot', 'animate'],
   },
   {
     name: 'keep-warm',
+    short: 'keep the cache warm',
     description: 'Pings the prompt cache shortly before it lapses while you are away.',
     settings: ['cacheTtl', 'keepWarmMaxIdle'],
   },
@@ -52,27 +59,4 @@ export function modFile(mod: BuiltinMod): string {
 export function withMod(list: readonly string[], name: string, isOn: boolean): string[] {
   if (isOn) return list.includes(name) ? [...list] : [...list, name]
   return list.filter(n => n !== name)
-}
-
-const pad = (name: string): string => name.padEnd(18)
-
-/**
- * What `/sidekick mods` prints: the mods that are on, in the order they run; the ones that are
- * off; and each listed name that isn't a mod.
- */
-export function modsReport(list: readonly string[]): string {
-  const describe = (name: string): string => BUILTIN_MODS.find(mod => mod.name === name)?.description ?? ''
-  const lines: string[] = []
-  const on = list.filter(isBuiltin)
-  lines.push(on.length === 0 ? 'On: none.' : 'On, in the order they run:')
-  for (const name of on) lines.push(`  ${pad(name)}${describe(name)}`)
-  const off = BUILTIN_MODS.map(mod => mod.name).filter(name => !list.includes(name))
-  if (off.length > 0) {
-    lines.push('Off:')
-    for (const name of off) lines.push(`  ${pad(name)}${describe(name)}`)
-  }
-  const unknown = list.filter(name => !isBuiltin(name))
-  if (unknown.length > 0) lines.push(`Not mods (skipped): ${unknown.join(', ')}.`)
-  lines.push('/sidekick mod on|off <name> changes the list (mods in .claude/plugins/sidekick/settings.json).')
-  return lines.join('\n')
 }

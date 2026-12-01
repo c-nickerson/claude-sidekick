@@ -28,21 +28,14 @@ commands.
 
 ## Update
 
-In a terminal (not inside Claude Code), from the project's folder:
+In a terminal, in your project's folder:
 
 ```
 claude plugin marketplace update sidekick
-claude plugin update sidekick@sidekick --scope project
+claude plugin update sidekick@sidekick
 ```
 
-The first command fetches the newest release from the marketplace; the second updates
-the plugin. Use the scope you installed with: leave out `--scope project` if you
-installed Sidekick for every project. Then start a new Claude Code session, since a
-running session keeps the version it started with. `claude plugin list` shows the
-installed version.
-
-An update keeps everything in your project's `.claude/plugins/sidekick/`: your settings, your
-own mascots and the session logs.
+Then start a new Claude Code session. Your settings and session logs are kept.
 
 ## Documentation
 

@@ -107,10 +107,12 @@ declare module 'claude-code' {
       /** The mods that are on, in the order they run (the `mods` setting); a switch redraws the pane. */
       mods: Shaped<string[]>
       mood: Mood
-      /** The mascot chosen with /sidekick mascot; only there so a switch redraws the pane. */
+      /** The mascot chosen in /sidekick config; only there so a switch redraws the pane. */
       mascotPick: string
-      /** `/sidekick mascot`: the pane shows every mascot to pick from. */
+      /** "See them all" in `/sidekick config`: the pane shows every mascot to pick from. */
       picker: boolean
+      /** `/sidekick config`: the pane shows the settings instead of the summary. */
+      config: boolean
       /** Notes taken with `/sidekick note`, oldest first. */
       notes: Shaped<string[]>
       /** The latest turn summary, null before the first. */

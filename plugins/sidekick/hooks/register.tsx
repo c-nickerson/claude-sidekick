@@ -42,7 +42,7 @@ import { DEFAULT_THRESHOLDS, isHigher, levelFor, pickThresholds, reminderText } 
 import type { Thresholds } from './lib/reminder'
 import { addFork, askPrompt, forkPrompt, parseSummary, shouldSummarize } from './lib/summary'
 import type { LogContext } from './lib/summary'
-import { isBuiltin, modsReport, withMod } from './lib/mods'
+import { BUILTIN_MODS, isBuiltin, withMod } from './lib/mods'
 import {
   DEFAULT_SETTINGS,
   LOCAL_SETTINGS_FILE,
@@ -82,11 +82,13 @@ const enabled = atom({ plugin: 'sidekick', key: 'enabled' } as const, true)
 // The mods that are on, in order (the `mods` setting): here so switching one redraws the pane.
 const modsOn = atom({ plugin: 'sidekick', key: 'mods' } as const, [...DEFAULT_SETTINGS.mods] as string[], { shape: 'mods-1' })
 const mood = atom({ plugin: 'sidekick', key: 'mood' } as const, 'idle' as Mood)
-// The mascot chosen with /sidekick mascot. Only here so a switch redraws the pane: what is
+// The mascot chosen in /sidekick config. Only here so a switch redraws the pane: what is
 // drawn comes from animation.ts, and the choice is saved in the plugin's `mascot` setting.
 const mascotPick = atom({ plugin: 'sidekick', key: 'mascotPick' } as const, '')
-// /sidekick mascot: the pane shows every mascot to pick from, instead of the summary.
+// "See them all" in /sidekick config: the pane shows every mascot to pick from.
 const picker = atom({ plugin: 'sidekick', key: 'picker' } as const, false)
+// /sidekick config: the pane shows the settings instead of the summary.
+const configOpen = atom({ plugin: 'sidekick', key: 'config' } as const, false)
 // Bump a tag when that value's shape changes: values stored earlier outlive a reload.
 const notes = atom({ plugin: 'sidekick', key: 'notes' } as const, [] as string[], {
   shape: 'notes-1',
@@ -112,23 +114,15 @@ const reminder = atom({ plugin: 'sidekick', key: 'reminder' } as const, null as 
 const NO_WATCH: CacheWatch = { touchedAt: null, activeAt: null, pings: 0, stopped: null }
 const cacheWatch = atom({ plugin: 'sidekick', key: 'cacheWatch' } as const, NO_WATCH, { shape: 'cacheWatch-1' })
 
-const MOODS: readonly Mood[] = ['idle', 'thinking', 'happy', 'worried', 'alarmed', 'sleeping']
-const MASCOT_OFF = 'The mascot mod is off. /sidekick mod on mascot brings it back.'
 
 const HELP = [
   '/sidekick              open the Sidekick pane',
   '/sidekick close        close the pane',
-  '/sidekick on | off     wake Sidekick or put it to sleep',
+  '/sidekick sleep        put Sidekick to sleep, or wake it',
   '/sidekick ask <q>      ask about the session; the answer shows in the pane',
   '/sidekick note <text>  add a note to the pane and the session log',
-  '/sidekick log          show where this session is logged',
   '/sidekick status       show what Sidekick is doing and what summaries cost',
-  '/sidekick mood <name>  preview an animation: idle, thinking, happy, worried, alarmed',
-  '/sidekick mascot       pick a mascot: click one, then press Enter',
-  '/sidekick mascot <name>  switch to a mascot',
-  '/sidekick mascot list  the mascots, where each came from, and any file that was skipped',
-  '/sidekick mods         the mods: which are on, in what order, and what each does',
-  '/sidekick mod on | off <name>  switch a mod on or off (saved in the settings file)',
+  '/sidekick config       settings in the pane: awake or asleep, the mascot, the mods',
   '/sidekick help         this list',
 ].join('\n')
 
@@ -185,7 +179,15 @@ let pickerOn = false
 let pickerRun = 0
 /** Starts the picker's frame timer (one run at a time); set by session.start. */
 let startPicker: (() => void) | undefined
-/** The mods that are on, in the order they run (the `mods` setting); set by applySettings and `/sidekick mod`. */
+/** Closes the picker and stops its timer; set by session.start. */
+let closePicker: (() => Promise<void>) | undefined
+/** Switches the mascot and saves it; resolves to savedWhere's note. Set by session.start. */
+let switchMascot: ((name: string) => Promise<string>) | undefined
+/** Switches a mod on or off and saves the list; resolves to savedWhere's note. Set by session.start. */
+let switchMod: ((name: string, isOn: boolean) => Promise<string>) | undefined
+/** Wakes Sidekick or puts it to sleep, remembered in state.json; set by session.start. */
+let setAwake: ((isOn: boolean) => Promise<void>) | undefined
+/** The mods that are on, in the order they run (the `mods` setting); set by applySettings and /sidekick config. */
 let modList: readonly string[] = DEFAULT_SETTINGS.mods
 const hasMod = (name: string): boolean => modList.includes(name)
 /** Counts mascot-animation timers, so switching the mascot mod off (or a new start) retires the running one. */
@@ -230,6 +232,17 @@ function setMods(list: readonly string[]): void {
   keepWarm = hasMod('keep-warm')
 }
 
+/** Saves a setting; empty when it went to settings.json, else where it went or why it didn't. */
+async function savedWhere(key: string, value: unknown): Promise<string> {
+  if (saveSetting === undefined) return 'Not saved: Sidekick is still starting.'
+  try {
+    const path = await saveSetting(key, value)
+    return path.endsWith('settings.local.json') ? 'Saved in settings.local.json, which sets it.' : ''
+  } catch (error) {
+    return `Not saved (${String(error)}): it lasts until the plugin reloads.`
+  }
+}
+
 /** Takes the settings file's values; a missing or odd value keeps its default (DEFAULT_SETTINGS). */
 function applySettings(s: Settings): void {
   setMods(pickMods(s))
@@ -255,8 +268,8 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'sidekick',
-      description: 'Talk to Sidekick: open the pane, ask, take a note, find the log, turn it on/off',
-      argumentHint: '[open|close|on|off|ask <question>|note <text>|log|status|mood <name>|mascot [name|list]|mods|mod on|off <name>|help]',
+      description: 'Talk to Sidekick: open the pane, ask, take a note, change its settings',
+      argumentHint: '[close|sleep|ask <question>|note <text>|status|config|help]',
       // A note can be taken while a turn runs.
       immediate: true,
     })
@@ -464,6 +477,42 @@ export const register: Register = on => {
     }
     pickerOn = await read($, picker)
     if (pickerOn) startPicker()
+    closePicker = async () => {
+      pickerOn = false
+      pickerRun++ // stops the picker's timer
+      pickerReset()
+      await update($, picker, () => false)
+    }
+
+    // What /sidekick config's clicks (and /sidekick sleep) change. Each holds for the session
+    // at once; saving it is the second step, and says so when it can't.
+    switchMascot = async name => {
+      wantedMascot = name
+      setMascot(name)
+      await closePicker?.()
+      await update($, mascotPick, () => name) // redraws the pane
+      return savedWhere('mascot', name)
+    }
+    switchMod = async (name, isOn) => {
+      if (hasMod(name) === isOn) return ''
+      const list = withMod(modList, name, isOn)
+      // Switched on mid-session, the keep-alive starts from the next turn's end, not from an old touch.
+      if (isOn && name === 'keep-warm') await update($, cacheWatch, () => NO_WATCH)
+      setMods(list)
+      await syncMods?.()
+      return savedWhere('mods', list)
+    }
+    setAwake = async isOn => {
+      await update($, enabled, () => isOn)
+      // Remembered in the project's state file, for the next session.
+      try {
+        const now = (await $.fs.exists(statePath)) ? await $.fs.read(statePath) : undefined
+        await $.fs.write(statePath, withKey(now, 'enabled', isOn))
+      } catch {
+        // Not remembered: it holds for this session.
+      }
+      setMood(shownMood(isOn, await read($, mood)))
+    }
 
     const showMood = async (asked: Mood): Promise<void> => {
       // A standing reminder keeps the mascot uneasy whenever it would be idle.
@@ -704,12 +753,7 @@ export const register: Register = on => {
         animRun++ // retires the timer
         isAnimating = false
       }
-      if (!hasMod('mascot') && pickerOn) {
-        pickerOn = false
-        pickerRun++ // stops the picker's timer
-        pickerReset()
-        await update($, picker, () => false)
-      }
+      if (!hasMod('mascot') && pickerOn) await closePicker?.()
       if (!hasMod('context-reminders') && (await read($, reminder)) !== null) {
         await update($, reminder, () => null)
         await update($, dismissed, () => null)
@@ -835,20 +879,11 @@ export const register: Register = on => {
     const args = e.args.trim()
     const verb = (args.split(/\s+/)[0] ?? '').toLowerCase()
     const rest = args.slice(verb.length).trim()
-    // Saves a setting; empty when it went to settings.json, else where it went or why it didn't.
-    const savedWhere = async (key: string, value: unknown): Promise<string> => {
-      if (saveSetting === undefined) return ' Not saved: Sidekick is still starting.'
-      try {
-        const path = await saveSetting(key, value)
-        return path.endsWith('settings.local.json') ? ' Saved in settings.local.json, which sets it.' : ''
-      } catch (error) {
-        return ` Not saved (${String(error)}): it lasts until the plugin reloads.`
-      }
-    }
-
     switch (verb) {
-      case '':
-      case 'open': {
+      case '': {
+        // The usual pane: the settings (and the picker) close.
+        await update($, configOpen, () => false)
+        if (pickerOn) await closePicker?.()
         const opened = await $.ui.open({ id: PANE, title: TITLE, columns: width })
         return {
           text: opened.isPlaced
@@ -857,22 +892,24 @@ export const register: Register = on => {
         }
       }
       case 'close':
+        await update($, configOpen, () => false)
+        if (pickerOn) await closePicker?.()
         await $.ui.close({ id: PANE })
         return { text: 'Sidekick closed. /sidekick opens it again.' }
-      case 'on':
-      case 'off': {
-        const isOn = verb === 'on'
-        await update($, enabled, () => isOn)
-        // Remembered in the project's state file, for the next session.
-        try {
-          const path = joinPath(await $.session.root(), STATE_FILE)
-          const now = (await $.fs.exists(path)) ? await $.fs.read(path) : undefined
-          await $.fs.write(path, withKey(now, 'enabled', isOn))
-        } catch {
-          // Not remembered: it holds for this session.
-        }
-        setMood(shownMood(isOn, await read($, mood)))
-        return { text: isOn ? 'Sidekick is awake.' : 'Sidekick is asleep. /sidekick on wakes it.' }
+      case 'sleep': {
+        if (setAwake === undefined) return { text: 'Sidekick is still starting.' }
+        // A toggle: asleep wakes, awake sleeps.
+        const isOn = !(await read($, enabled))
+        await setAwake(isOn)
+        return { text: isOn ? 'Sidekick is awake.' : 'Sidekick is asleep. /sidekick sleep wakes it.' }
+      }
+      case 'config': {
+        // The mascot files are the interface: add or delete one and the next look sees it.
+        await reloadMascots?.()
+        await update($, configOpen, () => true)
+        const opened = await $.ui.open({ id: PANE, title: TITLE, columns: width })
+        // Nothing for the transcript (or the model) when the pane shows it.
+        return opened.isPlaced ? {} : { text: `The settings will show in the pane when there is room (${opened.reason}).` }
       }
       case 'ask': {
         if (rest === '') return { text: 'Usage: /sidekick ask <question>' }
@@ -927,52 +964,6 @@ export const register: Register = on => {
         // Nothing for the transcript (or the model): the answer is the pane's.
         return {}
       }
-      case 'mood': {
-        if (!hasMod('mascot')) return { text: MASCOT_OFF }
-        const wanted = MOODS.find(name => name === rest.toLowerCase())
-        if (wanted === undefined) return { text: `Usage: /sidekick mood <${MOODS.join('|')}>` }
-        await update($, mood, () => wanted)
-        setMood(shownMood(await read($, enabled), wanted))
-        return { text: `Sidekick's mood: ${wanted}.` }
-      }
-      case 'mascot': {
-        if (!hasMod('mascot')) return { text: MASCOT_OFF }
-        // The files are the interface: add or delete one and the next look sees it.
-        await reloadMascots?.()
-        const name = rest.toLowerCase()
-
-        if (name === '') {
-          pickerOn = true
-          await update($, picker, () => true)
-          const count = Math.min(enabledNames().length, PICKER_MAX)
-          const across = Math.min(count, 4)
-          // Wide enough for a few side by side; the dock clamps it to what fits.
-          await $.ui.open({ id: PANE, title: TITLE, columns: Math.max(width, across * (PICKER_CELL + PICKER_GAP) + 2) })
-          startPicker?.()
-          return { text: `Pick a mascot in the pane (${count}): click one, then press Enter.` }
-        }
-
-        if (name === 'list') {
-          const current = mascotNamed(wantedMascot)
-          const lines = enabledNames().map(n => `${n === current ? '*' : ' '} ${n} (${originOf(n) ?? 'shipped'})`)
-          for (const problem of skippedMascots) lines.push(`Skipped ${problem}`)
-          lines.push(...mascotFolders)
-          return { text: lines.join('\n') }
-        }
-
-        const chosen = mascotOf(name)
-        if (chosen === undefined) return { text: `Usage: /sidekick mascot [${enabledNames().join('|')}|list]` }
-        wantedMascot = name
-        setMascot(name)
-        pickerOn = false
-        pickerRun++ // stops the picker's timer
-        pickerReset()
-        await update($, picker, () => false)
-        await update($, mascotPick, () => name) // redraws the pane
-        // Saved in the project's settings so it survives a reload; the switch holds for the session either way.
-        const saved = await savedWhere('mascot', name)
-        return { text: `Sidekick is now the ${name}.${saved}` }
-      }
       case 'note': {
         if (rest === '') return { text: 'Usage: /sidekick note <text>' }
         await update($, notes, list => [...list, rest])
@@ -983,16 +974,6 @@ export const register: Register = on => {
           })
         }
         return { text: `Sidekick noted: ${rest}` }
-      }
-      case 'log': {
-        if (!hasMod('session-log')) return { text: 'The session-log mod is off. /sidekick mod on session-log turns it on.' }
-        const file = await read($, log)
-        return {
-          text:
-            file === null
-              ? 'No session log yet: it starts with the first summary or note.'
-              : `This session is logged in ${file.path}`,
-        }
       }
       case 'status': {
         const isOn = await read($, enabled)
@@ -1068,27 +1049,6 @@ export const register: Register = on => {
         }
         return { text: lines.join('\n') }
       }
-      case 'mods':
-        return { text: modsReport(modList) }
-      case 'mod': {
-        const [action = '', name = ''] = rest.toLowerCase().split(/\s+/)
-        if ((action !== 'on' && action !== 'off') || name === '') {
-          return { text: `Usage: /sidekick mod on|off <name> (/sidekick mods lists them)` }
-        }
-        const isOn = action === 'on'
-        // A name that isn't a mod can still be taken off the list (a typo in the settings file, say).
-        if (isOn && !isBuiltin(name)) return { text: `There is no mod named ${name}. /sidekick mods lists them.` }
-        if (hasMod(name) === isOn) return { text: `The ${name} mod is already ${action}.` }
-        const list = withMod(modList, name, isOn)
-        // Switched on mid-session, the keep-alive starts from the next turn's end, not from an old touch.
-        if (isOn && name === 'keep-warm') await update($, cacheWatch, () => NO_WATCH)
-        setMods(list)
-        await syncMods?.()
-        // Saved in the project's settings; the switch holds for the session either way.
-        const saved = await savedWhere('mods', list)
-        const when = isOn && name === 'keep-warm' ? ' It starts when your next turn ends.' : ''
-        return { text: `The ${name} mod is ${action}.${when}${saved}` }
-      }
       default:
         return { text: verb === 'help' ? HELP : `Unknown: ${verb}\n${HELP}` }
     }
@@ -1097,6 +1057,7 @@ export const register: Register = on => {
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     await read($, mascotPick) // subscribes: switching mascots redraws the pane
     const isPicking = await read($, picker)
+    const isConfig = await read($, configOpen)
     const isOn = await read($, enabled)
     const sprite = currentSprite(shownMood(isOn, await read($, mood)))
     const noteList = await read($, notes)
@@ -1109,7 +1070,7 @@ export const register: Register = on => {
     // Subscribes too: switching a mod on or off redraws the pane without what it drew.
     const shown = await read($, modsOn)
     const showsMod = (name: string): boolean => (Array.isArray(shown) ? shown : modList).includes(name)
-    const { Box, Text, Button } = $.ui.resolve(e)
+    const { Box, Text, Button, Select } = $.ui.resolve(e)
 
     // A throw while drawing blanks the whole pane, mascot included. Values stored
     // before a reload can have an older shape, so each part draws inside a guard
@@ -1122,6 +1083,16 @@ export const register: Register = on => {
       } catch {
         return <Text dimColor>({name} unavailable)</Text>
       }
+    }
+
+    // A click's change holds at once; a toast only when saving it went elsewhere or failed.
+    const tell = (note: string): void => {
+      if (note !== '') $.ui.toast(note)
+    }
+    const STARTING = 'Sidekick is still starting: try again in a moment.'
+    const chooseMascot = async (name: string): Promise<void> => {
+      if (switchMascot === undefined) return $.ui.toast(STARTING)
+      tell(await switchMascot(name))
     }
 
     let art: RenderChildren = null
@@ -1148,7 +1119,7 @@ export const register: Register = on => {
       <Box flexDirection="column" alignItems="center">
         {art}
         <Text bold>Sidekick</Text>
-        <Text dimColor>{isOn ? 'Watching this session' : 'Asleep. /sidekick on wakes me'}</Text>
+        <Text dimColor>{isOn ? 'Watching this session' : 'Asleep. /sidekick sleep wakes me'}</Text>
       </Box>
     )
 
@@ -1255,6 +1226,88 @@ export const register: Register = on => {
       </Box>
     )
 
+    // /sidekick config: every click applies at once and is saved in the settings file.
+    const settingsView = (): RenderChildren => {
+      const names = enabledNames()
+      const current = mascotNamed(wantedMascot)
+      const list = Array.isArray(shown) ? shown : modList
+      const notMods = list.filter(name => !isBuiltin(name))
+      return (
+        <Box flexDirection="column" gap={1} flexGrow={1} flexShrink={1}>
+          <Text bold>Settings</Text>
+          <Button
+            key="cfg-awake"
+            label={isOn ? 'Awake: click to sleep' : 'Asleep: click to wake'}
+            onPress={async () => {
+              if (setAwake === undefined) return $.ui.toast(STARTING)
+              await setAwake(!isOn)
+            }}
+          />
+          {section('mascot', () => showsMod('mascot') && names.length > 0 && (
+            <Box flexDirection="column">
+              <Select
+                key="cfg-mascot"
+                label="Mascot: "
+                options={names.map(name => ({ value: name, label: originOf(name) === 'project' ? `${name} (yours)` : name }))}
+                value={names.includes(current) ? current : names[0]}
+                onSelect={value => chooseMascot(value).catch(() => $.ui.toast("Couldn't switch the mascot."))}
+              />
+              <Button
+                key="cfg-browse"
+                label="See them all"
+                onPress={async () => {
+                  pickerOn = true
+                  await update($, picker, () => true)
+                  const across = Math.min(names.length, PICKER_MAX, 4)
+                  // Wide enough for a few side by side; the dock clamps it to what fits.
+                  await $.ui.open({ id: PANE, title: TITLE, columns: Math.max(width, across * (PICKER_CELL + PICKER_GAP) + 2) })
+                  startPicker?.()
+                }}
+              />
+              {skippedMascots.map(problem => <Text dimColor>Skipped {problem}</Text>)}
+            </Box>
+          ))}
+          {section('mods', () => (
+            <Box flexDirection="column">
+              <Text bold>Mods</Text>
+              {BUILTIN_MODS.map(mod => {
+                const isModOn = list.includes(mod.name)
+                return (
+                  <Box key={`cfg-row-${mod.name}`} flexDirection="row" gap={1}>
+                    <Button
+                      key={`cfg-mod-${mod.name}`}
+                      label={`[${isModOn ? 'x' : ' '}] ${mod.name}`}
+                      onPress={async () => {
+                        if (switchMod === undefined) return $.ui.toast(STARTING)
+                        const note = await switchMod(mod.name, !isModOn)
+                        tell(!isModOn && mod.name === 'keep-warm' ? `Keep-warm starts when your next turn ends.${note === '' ? '' : ` ${note}`}` : note)
+                      }}
+                    />
+                    <Text dimColor>{mod.short}</Text>
+                  </Box>
+                )
+              })}
+              {notMods.length > 0 && <Text dimColor>Not mods (skipped): {notMods.join(', ')}</Text>}
+              {notMods.length > 0 && (
+                <Button
+                  key="cfg-drop-unknown"
+                  label="Take them off the list"
+                  onPress={async () => {
+                    if (switchMod === undefined) return $.ui.toast(STARTING)
+                    // A typo in the settings file, say: it can come off the list, never go on.
+                    let note = ''
+                    for (const name of notMods) note = await switchMod(name, false)
+                    tell(note)
+                  }}
+                />
+              )}
+            </Box>
+          ))}
+          <Button key="cfg-done" label="Done" onPress={() => update($, configOpen, () => false)} />
+        </Box>
+      )
+    }
+
     if (isPicking && showsMod('mascot')) {
       // Everyone, in rows as wide as the pane allows. A throw here falls back to the usual pane.
       try {
@@ -1275,32 +1328,18 @@ export const register: Register = on => {
           const { Svg } = $.ui.resolve(e)
           return <Svg source={svgSource(sprite, palette)} alt={name} width={72} height={64} />
         }
-        // Puts the command in the prompt box for the person to send: never over a draft.
-        const fillWith = (name: string): void => {
-          void (async () => {
-            const box = await $.prompt.read()
-            if (box.text.trim() !== '') {
-              $.ui.toast(`Clear the prompt box first, then click ${name} again.`)
-              return
-            }
-            const result = await $.prompt.fill({ text: `/sidekick mascot ${name}`, mode: 'replace' })
-            if (!result.isFilled) {
-              $.ui.toast(result.refusal === 'dialog' ? "Can't fill the prompt while a dialog is open." : "Couldn't put that in the prompt box.")
-            }
-          })().catch(() => $.ui.toast("Couldn't put that in the prompt box."))
-        }
         return (
           <Box flexDirection="column" gap={1}>
             <Box flexDirection="column" alignItems="center">
               <Text bold>Pick a mascot</Text>
-              <Text dimColor>Click one, then press Enter</Text>
+              <Text dimColor>Click one to switch</Text>
             </Box>
             {rows.map((row, r) => (
               <Box key={`pick-row-${r}`} flexDirection="row" gap={PICKER_GAP}>
                 {row.map(name => (
                   <Box key={`pick-${name}`} flexDirection="column" alignItems="center" width={PICKER_CELL}>
                     {drawn(name)}
-                    <Button key={`pick-button-${name}`} label={name === current ? `${name} ✓` : name} onPress={() => fillWith(name)} />
+                    <Button key={`pick-button-${name}`} label={name === current ? `${name} ✓` : name} onPress={() => chooseMascot(name)} />
                     {originOf(name) !== 'shipped' && <Text dimColor>yours</Text>}
                   </Box>
                 ))}
@@ -1310,11 +1349,8 @@ export const register: Register = on => {
             <Button
               key="pick-done"
               label="Done"
-              onPress={() => {
-                pickerOn = false
-                pickerRun++ // stops the timer
-                pickerReset()
-                void update($, picker, () => false)
+              onPress={async () => {
+                await closePicker?.()
               }}
             />
           </Box>
@@ -1324,15 +1360,17 @@ export const register: Register = on => {
       }
     }
 
+    // The mascot stays on top in the settings, so a switch shows at once.
+    const main = isConfig ? settingsView() : body
     return isInline ? (
       <Box flexDirection="row" gap={2}>
         {heading}
-        {body}
+        {main}
       </Box>
     ) : (
       <Box flexDirection="column" gap={1}>
         {heading}
-        {body}
+        {main}
       </Box>
     )
   })

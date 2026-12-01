@@ -25,13 +25,13 @@ access and changes between releases; it was built against Claude Code 2.1.322.
   `.claude/memory/sessions/`, `<n>-<name>.md`, with an entry per turn and front
   matter (summary, tags, files, commits, open items) for finding a session later.
   The same fork that writes the recap writes the log's lines, so it costs no extra
-  model call. `/sidekick log` shows where; `/sidekick mod off session-log` stops it.
+  model call. The pane shows the file; `/sidekick config` can switch it off.
 
 - **Mascot** (`mascot`). A pixel-art mascot on top of the pane that animates in
   the terminal: thinking while a recap runs, happy when it arrives, worried or
-  alarmed as the context fills. `/sidekick mod off mascot` hides it.
+  alarmed as the context fills. `/sidekick config` switches or hides it.
 
-Off until you switch it on with `/sidekick mod on keep-warm`:
+Off until you switch it on in `/sidekick config`:
 
 - **Cache keep-alive** (`keep-warm`). Pings the prompt cache shortly before it would
   lapse while you're away, so your next turn doesn't pay to write it again.
@@ -64,21 +64,14 @@ The pane opens at startup when the terminal is 144 columns wide or more. Run
 
 ## Update
 
-In a terminal (not inside Claude Code), from the project's folder:
+In a terminal, in your project's folder:
 
 ```
 claude plugin marketplace update sidekick
-claude plugin update sidekick@sidekick --scope project
+claude plugin update sidekick@sidekick
 ```
 
-The first command fetches the newest release from the marketplace; the second updates
-the plugin. Use the scope you installed with: leave out `--scope project` if you
-installed Sidekick for every project. Then start a new Claude Code session, since a
-running session keeps the version it started with. `claude plugin list` shows the
-installed version.
-
-An update keeps everything in your project's `.claude/plugins/sidekick/`: your settings, your
-own mascots and the session logs.
+Then start a new Claude Code session. Your settings and session logs are kept.
 
 If you load it from a clone with `--plugin-dir`, pull the clone instead; a running
 session picks up the new files.
@@ -89,15 +82,11 @@ session picks up the new files.
 | --- | --- |
 | `/sidekick` | Open the pane |
 | `/sidekick close` | Close the pane |
-| `/sidekick on` / `off` | Wake Sidekick or put it to sleep (remembered in the project) |
+| `/sidekick sleep` | Put Sidekick to sleep, or wake it (remembered in the project) |
 | `/sidekick ask <question>` | Ask about the session; the answer shows in the pane |
 | `/sidekick note <text>` | Add a note to the pane and the session log |
-| `/sidekick log` | Show where this session is logged |
-| `/sidekick status` | Show what Sidekick is doing and what summaries cost |
-| `/sidekick mood <name>` | Preview an animation (idle, thinking, happy, worried, alarmed, sleeping) |
-| `/sidekick mods` | List the mods: which are on, in what order, and what each does |
-| `/sidekick mod on\|off <name>` | Switch a mod on or off (saved in the `mods` setting) |
-| `/sidekick mascot [name\|list]` | Open the mascot picker (click one to put its command in the prompt box), switch to `name`, or list them. The choice is saved in the `mascot` setting. Your own mascots are JSON files: see [Mascots](#mascots) |
+| `/sidekick status` | Show what Sidekick is doing, where the session is logged, and what summaries cost |
+| `/sidekick config` | Settings in the pane: awake or asleep, the mascot, and a switch for each mod. A click applies at once and is saved in the settings file. Your own mascots are JSON files: see [Mascots](#mascots) |
 | `/sidekick help` | List the commands |
 
 ## Settings
@@ -119,7 +108,7 @@ over `settings.json` key by key (add it to your `.gitignore`).
 | `summaryEvery` | 1 | Summarize every Nth turn; larger values cut cost in long sessions |
 | `cautionPercent` | 50 | Context fill that first suggests `/compact` |
 | `alertPercent` | 75 | Context fill that urges `/compact` |
-| `mascot` | `fox` | Which mascot to draw: one of the shipped ten (`fox`, `robot`, `jellyfish`, `axolotl`, `ghost`, `owl`, `duck`, `cat`, `dragon`, `dog`) or one of your own (`/sidekick mascot` switches it live) |
+| `mascot` | `fox` | Which mascot to draw: one of the shipped ten (`fox`, `robot`, `jellyfish`, `axolotl`, `ghost`, `owl`, `duck`, `cat`, `dragon`, `dog`) or one of your own (`/sidekick config` switches it live) |
 | `cacheTtl` | `5m` | For `keep-warm`: how long your cache lives after its last use, `5m` or `1h`. |
 | `keepWarmMaxIdle` | 30 | For `keep-warm`: minutes after your last turn at which pinging stops. |
 | `animate` | on | Let the mascot blink and move |
@@ -127,10 +116,9 @@ over `settings.json` key by key (add it to your `.gitignore`).
 ## Mascots
 
 Ten ship with Sidekick: `fox` (the default), `robot`, `jellyfish`, `axolotl`, `ghost`,
-`owl`, `duck`, `cat`, `dragon` and `dog`. `/sidekick mascot` opens a picker in the pane
-with each one animated; clicking one puts `/sidekick mascot <name>` in your prompt box
-for you to send. `/sidekick mascot list` shows where each came from and any file that
-was skipped, and why.
+`owl`, `duck`, `cat`, `dragon` and `dog`. Pick one in `/sidekick config`, or click
+**See them all** there for a picker with each one animated. Your own are marked *(yours)*,
+and any file that was skipped is listed with the reason.
 
 A mascot is a JSON file, `<name>.json`: an 18×16 pixel sprite for each mood (`idle`,
 `thinking`, `happy`, `worried`, `alarmed`, `sleeping`), with up to eight colors.
@@ -142,7 +130,7 @@ Sidekick reads two folders, and the second wins by name:
 To make your own, copy a shipped file into `.claude/plugins/sidekick/mascots/`, rename it and its
 `name` field, and edit the rows: each character is a pixel, `.` is empty, and the
 others are keys in `palette`. Adding or deleting a file is all it takes; every
-`/sidekick mascot` reads the folders again. To drop a shipped mascot, add a file that
+`/sidekick config` reads the folders again. To drop a shipped mascot, add a file that
 hides it (deleting the shipped file doesn't last, because an update restores it):
 
 ```json
@@ -155,7 +143,7 @@ frame counts) before anything is drawn. A file that fails is skipped, never draw
 ## Keeping the cache warm
 
 The prompt cache lapses a few minutes after its last use, and the next turn then pays
-to write the whole conversation again. With the `keep-warm` mod on (`/sidekick mod on keep-warm`), Sidekick pings the
+to write the whole conversation again. With the `keep-warm` mod on (switched on in `/sidekick config`), Sidekick pings the
 cache about 30 seconds before it would lapse while you're away: a tiny fork that
 re-reads the conversation at the cache-read rate.
 

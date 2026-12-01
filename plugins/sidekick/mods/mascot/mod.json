@@ -1,7 +1,7 @@
 {
   "format": 1,
   "builtin": true,
-  "description": "The animated mascot at the top of the pane, its moods, and /sidekick mascot.",
+  "description": "The animated mascot at the top of the pane, and its moods.",
   "settings": [
     "mascot",
     "animate"

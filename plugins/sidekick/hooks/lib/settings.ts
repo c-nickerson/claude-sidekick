@@ -56,7 +56,7 @@ export function mergeSettings(shared: Settings, local: Settings): Settings {
 }
 
 /**
- * Whether a key Sidekick changes (`/sidekick mascot`, `/sidekick mod`) is saved in the local
+ * Whether a key Sidekick changes (in `/sidekick config`) is saved in the local
  * file: only when that file already sets it, since its value would otherwise hide the change.
  */
 export function savesLocally(localText: string | undefined, key: string): boolean {
