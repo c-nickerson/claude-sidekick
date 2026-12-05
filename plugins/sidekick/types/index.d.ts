@@ -90,6 +90,19 @@ export type Reminder = {
   note: string | null
 }
 
+/**
+ * The startup version check: `checking` until the answer is in, then `current` (up to date),
+ * `available` (a newer version is out; `latest` says which), `failed` (no answer: offline, refused,
+ * or an odd reply) or `off` (the `checkForUpdates` setting is false, or the running version is unknown).
+ */
+export type UpdateCheck = {
+  status: 'checking' | 'current' | 'available' | 'failed' | 'off'
+  /** The version running, from the plugin's own plugin.json; null when it could not be read. */
+  running: string | null
+  /** The newest released version, once known. */
+  latest: string | null
+}
+
 /** How long the prompt cache lives after its last read or write. */
 export type CacheTtl = '5m' | '1h'
 
@@ -143,6 +156,8 @@ declare module 'claude-code' {
       dismissed: ReminderLevel | null
       /** The context reminder showing in the pane, null when none. */
       reminder: Shaped<Reminder | null>
+      /** The version check made at startup; null before it starts. */
+      updateCheck: Shaped<UpdateCheck | null>
       /** The cache keep-alive's clock and count; only moves while the keep-warm mod is on. */
       cacheWatch: Shaped<CacheWatch>
     }

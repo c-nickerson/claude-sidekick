@@ -7,7 +7,7 @@
 import { atom, read, update } from 'claude-code'
 import type { Register, RenderChildren } from 'claude-code'
 
-import type { Ask, CacheTtl, CacheWatch, ForkCosts, LogFile, ModChoice, Mood, Owed, Reminder, ReminderLevel, Summary } from '../types'
+import type { Ask, CacheTtl, CacheWatch, ForkCosts, LogFile, ModChoice, Mood, Owed, Reminder, ReminderLevel, Summary, UpdateCheck } from '../types'
 import {
   advance,
   currentSprite,
@@ -40,6 +40,7 @@ import type { Layer } from './lib/mascots'
 import { COLUMNS, ROWS, rasterCells, svgSource } from './lib/sprite'
 import { DEFAULT_THRESHOLDS, isHigher, levelFor, pickThresholds, reminderText } from './lib/reminder'
 import type { Thresholds } from './lib/reminder'
+import { LATEST_URL, UPDATE_COMMAND, isNewer, versionOf } from './lib/version'
 import { addFork, askPrompt, forkPrompt, parseSummary, shouldSummarize } from './lib/summary'
 import type { LogContext } from './lib/summary'
 import { BUILTIN_MODS, isBuiltin, withMod } from './lib/mods'
@@ -72,6 +73,8 @@ const TITLE = 'Sidekick'
 /** Where the project's own mascots live (see lib/mascots.ts). */
 const MASCOT_FOLDER = `${SIDEKICK_DIR}/mascots`
 /** Notes shown in the pane; every note is also in the session log. */
+/** How long the startup version check waits for the answer. */
+const UPDATE_CHECK_MS = 8000
 const NOTES_SHOWN = 5
 /** Notes shown when the pane is inline above the prompt, where rows are scarce. */
 const INLINE_NOTES_SHOWN = 2
@@ -127,6 +130,9 @@ const dismissed = atom({ plugin: 'sidekick', key: 'dismissed' } as const, null a
 const reminder = atom({ plugin: 'sidekick', key: 'reminder' } as const, null as Reminder | null, {
   shape: 'reminder-1',
 })
+
+// The version check made when a session starts: what the pane's welcome says.
+const updateCheck = atom({ plugin: 'sidekick', key: 'updateCheck' } as const, null as UpdateCheck | null, { shape: 'updateCheck-1' })
 
 // Cache keep-alive: when the cache was last touched, and what pinging has done since.
 const NO_WATCH: CacheWatch = { touchedAt: null, activeAt: null, pings: 0, stopped: null }
@@ -255,6 +261,8 @@ let hasLocalSettings = false
 let saveSetting: ((key: string, value: unknown) => Promise<string>) | undefined
 let autoOpen = true
 let animate = true
+/** Look for a newer version at startup (one plain request to the public repo). */
+let checkForUpdates = true
 let lowEffort = false
 /** 'lite': a small model summarizes from a digest of the turn, with no cache read and no history. */
 let isLite = false
@@ -293,6 +301,7 @@ function applySettings(s: Settings): void {
   setMods(pickMods(s))
   autoOpen = s.autoOpen !== false
   animate = s.animate !== false
+  checkForUpdates = s.checkForUpdates !== false
   wantedMascot = typeof s.mascot === 'string' && s.mascot !== '' ? s.mascot : DEFAULT_SETTINGS.mascot
   lowEffort = s.summaryEffort === 'low'
   isLite = s.summaryMode === 'lite'
@@ -991,6 +1000,39 @@ export const register: Register = on => {
       $.clock.after(0, () => void summarize?.())
     }
 
+    // The welcome: which version runs, and whether a newer one is out. One plain request (nothing
+    // about the person or the project goes in it), started on a timer so it never holds the hook.
+    // A hot reload that finds an answer already in state doesn't ask again.
+    $.clock.after(0, () => void (async () => {
+      let running: string | null = null
+      try {
+        running = versionOf(await $.fs.read(joinPath($.plugin.root, '.claude-plugin/plugin.json')))
+      } catch {
+        running = null
+      }
+      const before = await read($, updateCheck)
+      if (before !== null && before.running === running && (before.status === 'current' || before.status === 'available')) return
+      if (!checkForUpdates || running === null) {
+        await update($, updateCheck, (): UpdateCheck => ({ status: 'off', running, latest: null }))
+        return
+      }
+      await update($, updateCheck, (): UpdateCheck => ({ status: 'checking', running, latest: null }))
+      let result: UpdateCheck = { status: 'failed', running, latest: null }
+      try {
+        const reply = await $.http.fetch(LATEST_URL, { timeoutMs: UPDATE_CHECK_MS })
+        const latest = reply.ok ? versionOf(reply.text) : null
+        if (latest !== null) result = { status: isNewer(latest, running) ? 'available' : 'current', running, latest }
+      } catch {
+        // Offline, refused by a policy, or slow: the welcome says it couldn't check.
+      }
+      await update($, updateCheck, () => result)
+      // Up to date: the mascot is happy until the first turn changes its mood.
+      if (result.status === 'current' && (await read($, mood)) === 'idle') {
+        await update($, mood, () => 'happy')
+        setMood(shownMood(await read($, enabled), 'happy'))
+      }
+    })().catch(() => undefined))
+
     // Unasked, the pane only seats from 144 columns; below that it waits. With nothing
     // drawing yet (a -p run, a remote session before a page joins) it waits for session.attach.
     if (autoOpen && (await $.session.surfaces()).length > 0) void $.ui.open({ id: PANE, title: TITLE, columns: width })
@@ -1226,6 +1268,14 @@ export const register: Register = on => {
             ? `Summaries: lite, on ${liteModel} (no cache, digest of the last prompt and reply).`
             : `Summary effort: ${lowEffort ? 'low' : 'session level'}.`,
         ]
+        const version = await read($, updateCheck)
+        if (version !== null && version.running !== null) {
+          lines.push(
+            version.status === 'available'
+              ? `Version ${version.running}; ${String(version.latest)} is out (${UPDATE_COMMAND}, then /reload-plugins).`
+              : `Version ${version.running}${version.status === 'current' ? ', up to date' : ''}.`,
+          )
+        }
         // Where the session draws and where the pane stands: the first thing to read when
         // the pane does not show on a surface (a phone through Remote Control, say).
         try {
@@ -1320,6 +1370,7 @@ export const register: Register = on => {
     const sprite = currentSprite(shownMood(isOn, await read($, mood)))
     const noteList = await read($, notes)
     const last = await read($, summary)
+    const check = await read($, updateCheck)
     const isBusy = await read($, isSummarizing)
     const failed = await read($, summaryError)
     const asked = await read($, ask)
@@ -1346,6 +1397,21 @@ export const register: Register = on => {
     // A click's change holds at once; a toast only when saving it went elsewhere or failed.
     const tell = (note: string): void => {
       if (note !== '') $.ui.toast(note)
+    }
+    // Puts text in the main prompt box, never sending it and never over a draft: after it instead.
+    const fillBox = (text: string): void => {
+      void (async () => {
+        const box = await $.prompt.read()
+        const isEmpty = box.text.trim() === ''
+        const result = await $.prompt.fill({ text: isEmpty ? text : ` ${text}`, mode: isEmpty ? 'replace' : 'append' })
+        if (!result.isFilled) {
+          $.ui.toast(
+            result.refusal === 'dialog'
+              ? "Can't fill the prompt while a dialog is open."
+              : "Couldn't put that in the prompt box.",
+          )
+        }
+      })().catch(() => $.ui.toast("Couldn't put that in the prompt box."))
     }
     const STARTING = 'Sidekick is still starting: try again in a moment.'
     const chooseMascot = async (name: string): Promise<void> => {
@@ -1383,9 +1449,28 @@ export const register: Register = on => {
       </Box>
     )
 
+    // Before the first turn there is nothing to sum up, so the pane says which version runs and
+    // whether a newer one is out; once a turn has been summed up only a waiting update stays.
+    const hasWelcome = check !== null && last === null
     const body = (
       <Box flexDirection="column" gap={1} flexGrow={1} flexShrink={1}>
-        {section('summary', () => showsMod('summaries') && (
+        {section('welcome', () => {
+          if (check === null || (last !== null && check.status !== 'available')) return null
+          const isNew = check.status === 'available'
+          return (
+            <Box flexDirection="column">
+              {last === null ? <Text bold>Welcome back.</Text> : <Text bold color="yellow">Update available</Text>}
+              {last === null && check.running !== null && <Text>Running Sidekick {check.running}.</Text>}
+              {check.status === 'checking' && <Text dimColor>Checking for updates…</Text>}
+              {check.status === 'current' && <Text>Up to date.</Text>}
+              {check.status === 'failed' && <Text dimColor>Couldn't check for updates.</Text>}
+              {isNew && <Text color="yellow">Sidekick {str(check.latest)} is out.</Text>}
+              {isNew && <Text dimColor>The button types the command; press Enter, then run /reload-plugins.</Text>}
+              {isNew && <Button key="update" label="Fill in the update command" onPress={() => fillBox(UPDATE_COMMAND)} />}
+            </Box>
+          )
+        })}
+        {section('summary', () => showsMod('summaries') && !(hasWelcome && !isBusy && failed === null) && (
           <Box flexDirection="column">
             <Text bold>{last === null ? 'Last turn' : `Turn ${str(last.turn)}`}</Text>
             {isBusy && <Text dimColor>Summing up…</Text>}
@@ -1413,22 +1498,7 @@ export const register: Register = on => {
                 <Button
                   key={`choice-${index}`}
                   label={str(choice.label)}
-                  onPress={() => {
-                    const text = str(choice.prompt)
-                    void (async () => {
-                      // Never over a draft the person has typed: add to it instead.
-                      const box = await $.prompt.read()
-                      const isEmpty = box.text.trim() === ''
-                      const result = await $.prompt.fill({ text: isEmpty ? text : ` ${text}`, mode: isEmpty ? 'replace' : 'append' })
-                      if (!result.isFilled) {
-                        $.ui.toast(
-                          result.refusal === 'dialog'
-                            ? "Can't fill the prompt while a dialog is open."
-                            : "Couldn't put that in the prompt box.",
-                        )
-                      }
-                    })().catch(() => $.ui.toast("Couldn't put that in the prompt box."))
-                  }}
+                  onPress={() => fillBox(str(choice.prompt))}
                 />
               ))}
             </Box>

@@ -32,6 +32,7 @@ export const DEFAULT_SETTINGS = {
   cacheTtl: '5m',
   keepWarmMaxIdle: 30,
   animate: true,
+  checkForUpdates: true,
 } as const
 
 export type Settings = Readonly<Record<string, unknown>>

@@ -16,5 +16,6 @@
   "mascot": "fox",
   "cacheTtl": "5m",
   "keepWarmMaxIdle": 30,
-  "animate": true
+  "animate": true,
+  "checkForUpdates": true
 }
