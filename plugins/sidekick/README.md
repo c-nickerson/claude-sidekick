@@ -31,6 +31,12 @@ access and changes between releases; it was built against Claude Code 2.1.322.
   the terminal: thinking while a recap runs, happy when it arrives, worried or
   alarmed as the context fills. `/sidekick config` switches or hides it.
 
+- **Mods of your own.** Rule files in your project's `.claude/plugins/sidekick/mods/<name>/mod.json`:
+  "when this happens, if this holds, do these things". A mod can show a toast or status line,
+  add a note, set the mascot's mood, offer a button under Next, fill the prompt box, or write
+  a file in its own folder; nothing else. Each is off until you switch it on in
+  `/sidekick config`, which also shows any that fail their checks, and why.
+
 Off until you switch it on in `/sidekick config`:
 
 - **Cache keep-alive** (`keep-warm`). Pings the prompt cache shortly before it would
@@ -86,7 +92,8 @@ session picks up the new files.
 | `/sidekick ask <question>` | Ask about the session; the answer shows in the pane |
 | `/sidekick note <text>` | Add a note to the pane and the session log |
 | `/sidekick status` | Show what Sidekick is doing, where the session is logged, and what summaries cost |
-| `/sidekick config` | Settings in the pane: awake or asleep, the mascot, and a switch for each mod. A click applies at once and is saved in the settings file. Your own mascots are JSON files: see [Mascots](#mascots) |
+| `/sidekick config` | Settings in the pane: awake or asleep, the mascot, and a switch for each mod, yours included. A click applies at once and is saved in the settings file. Your own mascots are JSON files: see [Mascots](#mascots) |
+| `/sidekick <word>` | A word one of your running mods answers (`/sidekick help` lists them) |
 | `/sidekick help` | List the commands |
 
 ## Settings

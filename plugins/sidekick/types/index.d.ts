@@ -9,6 +9,12 @@ export type Choice = {
   prompt: string
 }
 
+/** A button a project mod's `suggest` action put under Next. */
+export type ModChoice = Choice & {
+  /** The mod that suggested it. */
+  mod: string
+}
+
 /** One turn, summed up by the fork. */
 export type Summary = {
   /** The user turn it covers (prompts sent so far this session). */
@@ -113,6 +119,10 @@ declare module 'claude-code' {
       picker: boolean
       /** `/sidekick config`: the pane shows the settings instead of the summary. */
       config: boolean
+      /** Buttons the project's mods suggested since the latest prompt, shown under Next. */
+      modChoices: Shaped<ModChoice[]>
+      /** The context rules of project mods that fired and haven't re-armed (the fill hasn't dropped back under). */
+      modFired: Shaped<string[]>
       /** Notes taken with `/sidekick note`, oldest first. */
       notes: Shaped<string[]>
       /** The latest turn summary, null before the first. */

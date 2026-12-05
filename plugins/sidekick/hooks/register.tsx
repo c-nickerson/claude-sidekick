@@ -7,7 +7,7 @@
 import { atom, read, update } from 'claude-code'
 import type { Register, RenderChildren } from 'claude-code'
 
-import type { Ask, CacheTtl, CacheWatch, ForkCosts, LogFile, Mood, Owed, Reminder, ReminderLevel, Summary } from '../types'
+import type { Ask, CacheTtl, CacheWatch, ForkCosts, LogFile, ModChoice, Mood, Owed, Reminder, ReminderLevel, Summary } from '../types'
 import {
   advance,
   currentSprite,
@@ -43,6 +43,10 @@ import type { Thresholds } from './lib/reminder'
 import { addFork, askPrompt, forkPrompt, parseSummary, shouldSummarize } from './lib/summary'
 import type { LogContext } from './lib/summary'
 import { BUILTIN_MODS, isBuiltin, withMod } from './lib/mods'
+import { MOD_FILE, MOD_FOLDER, loadMods } from './lib/modfile'
+import type { Found, ModFolder, Trigger, UserMod } from './lib/modfile'
+import { contextCrossings, everyDue, firings, modCommands, ruleKey } from './lib/rules'
+import type { Facts, Firing } from './lib/rules'
 import {
   DEFAULT_SETTINGS,
   LOCAL_SETTINGS_FILE,
@@ -55,6 +59,7 @@ import {
   parseObject,
   parseState,
   pickMods,
+  REMOVED_MODS,
   savesLocally,
   withKey,
   withLog,
@@ -68,6 +73,8 @@ const TITLE = 'Sidekick'
 const MASCOT_FOLDER = `${SIDEKICK_DIR}/mascots`
 /** Notes shown in the pane; every note is also in the session log. */
 const NOTES_SHOWN = 5
+/** Notes shown when the pane is inline above the prompt, where rows are scarce. */
+const INLINE_NOTES_SHOWN = 2
 /** How long the mascot stays happy after a summary arrives. */
 const HAPPY_MS = 2500
 /** Most mascots the picker draws; the rest are counted. */
@@ -75,6 +82,13 @@ const PICKER_MAX = 20
 /** Terminal columns a mascot takes in the picker, and the gap between two. */
 const PICKER_CELL = 18
 const PICKER_GAP = 2
+
+/** Toasts and notes one project mod may make between two prompts. */
+const MOD_SPEAKS_MAX = 10
+/** Buttons under Next in all: the fork's choices first, then the mods' suggestions. */
+const CHOICES_MAX = 3
+/** How often the every trigger looks for rules that are due. */
+const EVERY_TICK_MS = 60_000
 
 const NO_COSTS: ForkCosts = { forks: 0, input: 0, cacheRead: 0, cacheWrite: 0, output: 0, last: null }
 
@@ -89,6 +103,10 @@ const mascotPick = atom({ plugin: 'sidekick', key: 'mascotPick' } as const, '')
 const picker = atom({ plugin: 'sidekick', key: 'picker' } as const, false)
 // /sidekick config: the pane shows the settings instead of the summary.
 const configOpen = atom({ plugin: 'sidekick', key: 'config' } as const, false)
+// The project's own mods: the buttons their suggest actions put under Next, and which of their
+// context rules have fired and not re-armed.
+const modChoices = atom({ plugin: 'sidekick', key: 'modChoices' } as const, [] as ModChoice[], { shape: 'modChoices-1' })
+const modFired = atom({ plugin: 'sidekick', key: 'modFired' } as const, [] as string[], { shape: 'modFired-1' })
 // Bump a tag when that value's shape changes: values stored earlier outlive a reload.
 const notes = atom({ plugin: 'sidekick', key: 'notes' } as const, [] as string[], {
   shape: 'notes-1',
@@ -125,6 +143,12 @@ const HELP = [
   '/sidekick config       settings in the pane: awake or asleep, the mascot, the mods',
   '/sidekick help         this list',
 ].join('\n')
+
+/** The help, with the words the project's running mods answer. */
+function helpText(): string {
+  const added = modCommands(userMods).map(c => `/sidekick ${c.word.padEnd(13)}${c.mod}: ${c.description}`)
+  return added.length === 0 ? HELP : `${HELP}\n${added.join('\n')}`
+}
 
 /** The mood the mascot shows: asleep whenever Sidekick is off. */
 function shownMood(isOn: boolean, current: Mood): Mood {
@@ -187,6 +211,27 @@ let switchMascot: ((name: string) => Promise<string>) | undefined
 let switchMod: ((name: string, isOn: boolean) => Promise<string>) | undefined
 /** Wakes Sidekick or puts it to sleep, remembered in state.json; set by session.start. */
 let setAwake: ((isOn: boolean) => Promise<void>) | undefined
+/** The project's own mods: every folder as checked, and the ones that run (switched on and fine). */
+let foundMods: Found[] = []
+let userMods: UserMod[] = []
+/** Reads the project's mods folder again and picks the mods that run; set by session.start. */
+let reloadUserMods: (() => Promise<void>) | undefined
+/** Runs the project's mods' rules for an event; set by session.start. */
+let runRules: ((trigger: Trigger, pick?: { word?: string; args?: string; only?: string[] }) => Promise<void>) | undefined
+/** Resolves once session.start has read the project's mods; isLoadingMods is true until then. */
+let modsLoaded: Promise<void> = Promise.resolve()
+let isLoadingMods = false
+/** How long a /sidekick word waits for the mods to load, at a start or a reload. */
+const MODS_WAIT_MS = 3000
+/** Toasts and notes each project mod has made since the latest prompt (at most MOD_SPEAKS_MAX). */
+let modSpeaks = new Map<string, number>()
+/** Rule actions that failed and were noted, so each is noted once a session. */
+let modFailures = new Set<string>()
+/** A mod set the mood: it lasts until the next turn ends. */
+let isModMood = false
+/** When each every rule last fired (or its mod loaded), and which run of the timer is current. */
+let everyLast: Record<string, number> = {}
+let everyRun = 0
 /** The mods that are on, in the order they run (the `mods` setting); set by applySettings and /sidekick config. */
 let modList: readonly string[] = DEFAULT_SETTINGS.mods
 const hasMod = (name: string): boolean => modList.includes(name)
@@ -266,6 +311,16 @@ export const register: Register = on => {
   // Runs at session start and again after every hot reload: $.state survives
   // a reload; module variables and timers start over.
   on('session.start', async ($, e, next) => {
+    // /sidekick answers as soon as it's registered, before this hook has read the project's mods:
+    // a mod's word waits for them (see the command hook's default case).
+    let markModsLoaded: () => void = () => undefined
+    modsLoaded = new Promise<void>(resolve => {
+      markModsLoaded = resolve
+    })
+    isLoadingMods = true
+    void modsLoaded.then(() => {
+      isLoadingMods = false
+    })
     await $.command.register({
       name: 'sidekick',
       description: 'Talk to Sidekick: open the pane, ask, take a note, change its settings',
@@ -296,6 +351,165 @@ export const register: Register = on => {
       await $.fs.write(path, withSetting(now, key, value))
       return path
     }
+
+    // The every trigger: one timer for all the rules, looking each minute for those due.
+    const startEvery = (): void => {
+      const run = ++everyRun
+      if (Object.keys(everyLast).length === 0) return
+      const tick = (): void => {
+        if (run !== everyRun) return
+        $.clock.after(EVERY_TICK_MS, tick)
+        void (async () => {
+          // Never during a turn: what falls due then fires at the first look after it.
+          if (isMainTurnRunning || !(await read($, enabled))) return
+          const now = await $.clock.now()
+          const due = everyDue(userMods, now, everyLast)
+          if (due.length === 0) return
+          for (const key of due) everyLast[key] = now
+          await runRules?.('every', { only: due })
+        })().catch(() => undefined)
+      }
+      $.clock.after(EVERY_TICK_MS, tick)
+    }
+
+    // The project's own mods: each folder in .claude/plugins/sidekick/mods/ is read and checked;
+    // the switched-on ones that pass run, in the list's order. /sidekick config reads them again.
+    reloadUserMods = async () => {
+      const folders: ModFolder[] = []
+      try {
+        const dir = joinPath(await $.session.root(), MOD_FOLDER)
+        if (await $.fs.exists(dir)) {
+          for (const entry of await $.fs.list(dir)) {
+            if (entry.kind !== 'dir') continue
+            const file = joinPath(joinPath(dir, entry.name), MOD_FILE)
+            try {
+              folders.push((await $.fs.exists(file)) ? { name: entry.name, text: await $.fs.read(file) } : { name: entry.name })
+            } catch (error) {
+              folders.push({ name: entry.name, error: `couldn't read ${MOD_FILE} (${String(error)})` })
+            }
+          }
+        }
+      } catch {
+        // The folder can't be read: none of the project's mods run, and the settings list none.
+      }
+      const loaded = loadMods(folders, modList, [...BUILTIN_MODS.map(mod => mod.name), ...REMOVED_MODS])
+      foundMods = loaded.found
+      userMods = loaded.running
+      // The every rules count from now; a rule that was already running keeps its clock.
+      const now = await $.clock.now()
+      const last: Record<string, number> = {}
+      for (const mod of userMods) {
+        mod.rules.forEach((rule, index) => {
+          const key = ruleKey(mod.name, index)
+          if (rule.on === 'every') last[key] = everyLast[key] ?? now
+        })
+      }
+      everyLast = last
+      startEvery()
+    }
+
+    // One rule's actions, in order. One that fails is noted once, and the rest of that rule
+    // is skipped; other rules carry on.
+    const runFiring = async (firing: Firing): Promise<void> => {
+      const { mod } = firing
+      const maySpeak = (): boolean => {
+        const count = modSpeaks.get(mod) ?? 0
+        if (count >= MOD_SPEAKS_MAX) return false
+        modSpeaks.set(mod, count + 1)
+        return true
+      }
+      for (const action of firing.actions) {
+        try {
+          switch (action.kind) {
+            case 'toast':
+              if (maySpeak()) $.ui.toast(action.text)
+              break
+            case 'status':
+              $.ui.status(action.text)
+              break
+            case 'note': {
+              if (!maySpeak()) break
+              const note = `${mod}: ${action.text}`
+              await update($, notes, list => [...list, note])
+              break
+            }
+            case 'mood': {
+              // Only with a mascot to show it.
+              if (!hasMod('mascot')) break
+              const wanted = action.mood
+              await update($, mood, () => wanted)
+              setMood(shownMood(await read($, enabled), wanted))
+              isModMood = true
+              break
+            }
+            case 'suggest': {
+              const choice: ModChoice = { mod, label: action.label, prompt: action.prompt }
+              await update($, modChoices, list =>
+                list.some(c => c.label === choice.label) ? list : [...list, choice].slice(-CHOICES_MAX),
+              )
+              break
+            }
+            case 'fill': {
+              // Into an empty prompt box only, and never sent: the person presses Enter.
+              const box = await $.prompt.read()
+              if (box.text.trim() !== '') {
+                $.ui.toast(`${mod} has something for the prompt box, but your draft is there.`)
+                break
+              }
+              const result = await $.prompt.fill({ text: action.text, mode: 'replace' })
+              if (!result.isFilled) throw new Error(result.refusal === 'dialog' ? 'a dialog is open' : 'the prompt box refused it')
+              break
+            }
+            case 'write': {
+              // Only into the mod's own folder: modfile.ts allows a bare file name, never mod.json.
+              const path = joinPath(joinPath(joinPath(await $.session.root(), MOD_FOLDER), mod), action.file)
+              const before = action.mode === 'append' && (await $.fs.exists(path)) ? await $.fs.read(path) : ''
+              await $.fs.write(path, `${before}${action.text}\n`)
+              break
+            }
+          }
+        } catch (error) {
+          const key = `${firing.key}:${action.kind}`
+          if (!modFailures.has(key)) {
+            modFailures.add(key)
+            const note = `${mod}: its ${action.kind} action failed (${error instanceof Error ? error.message : String(error)})`
+            await update($, notes, list => [...list, note]).catch(() => undefined)
+          }
+          return
+        }
+      }
+    }
+
+    runRules = async (trigger, pick = {}) => {
+      if (!(await read($, enabled))) return
+      if (!userMods.some(mod => mod.rules.some(rule => rule.on === trigger))) return
+      const usage = await $.session.usage()
+      const now = await $.clock.now()
+      const facts: Facts = {
+        turn: await $.session.turns(),
+        context: usage.context.percent,
+        elapsedMs: now - usage.startedAt,
+        model: await $.session.model(),
+        prompt: lastPrompt,
+        answer: lastAnswer,
+        args: pick.args ?? '',
+        hour: new Date(now).getHours(),
+      }
+      let only = pick.only
+      if (trigger === 'context') {
+        const crossed = contextCrossings(userMods, facts.context, await read($, modFired))
+        await update($, modFired, () => crossed.fired)
+        if (crossed.due.length === 0) return
+        only = crossed.due
+      }
+      const fired = firings(userMods, trigger, facts, only === undefined ? { word: pick.word ?? '' } : { word: pick.word ?? '', only })
+      for (const firing of fired) await runFiring(firing)
+    }
+
+    modSpeaks = new Map()
+    modFailures = new Set()
+    await reloadUserMods()
+    markModsLoaded()
 
     // The mascot folders: shipped, then this project's. Files are untrusted, so each is
     // checked and a bad one is skipped with a reason.
@@ -499,6 +713,7 @@ export const register: Register = on => {
       // Switched on mid-session, the keep-alive starts from the next turn's end, not from an old touch.
       if (isOn && name === 'keep-warm') await update($, cacheWatch, () => NO_WATCH)
       setMods(list)
+      await reloadUserMods?.() // the project's mods that run follow the list
       await syncMods?.()
       return savedWhere('mods', list)
     }
@@ -765,6 +980,8 @@ export const register: Register = on => {
     }
     await syncMods()
 
+    $.clock.after(0, () => void runRules?.('session.start').catch(() => undefined))
+
     // A reload can land right as a turn ends, taking the summary's timer with it:
     // finish whatever the last module left owed.
     const pending = await read($, owed)
@@ -799,6 +1016,10 @@ export const register: Register = on => {
   }).catch(($, e, next) => next(e))
   on('classic.UserPromptSubmit', async ($, e, next) => {
     if (typeof e.prompt === 'string') lastPrompt = e.prompt
+    // A new prompt: the mods' suggestions go, and each mod may speak again.
+    modSpeaks = new Map()
+    await update($, modChoices, list => (list.length === 0 ? list : []))
+    $.clock.after(0, () => void runRules?.('prompt').catch(() => undefined))
     const title = e.session_title
     if (title !== undefined && title !== '') await update($, sessionTitle, () => title)
     try {
@@ -812,7 +1033,10 @@ export const register: Register = on => {
 
   // While a main-loop turn runs its own requests keep the cache warm: no pings.
   on('turn.start', async ($, e, next) => {
-    if (e.agentId === undefined) isMainTurnRunning = true
+    if (e.agentId === undefined) {
+      isMainTurnRunning = true
+      $.clock.after(0, () => void runRules?.('turn.start').catch(() => undefined))
+    }
     return next(e)
   }).catch(($, e, next) => next(e))
 
@@ -855,6 +1079,16 @@ export const register: Register = on => {
           }
         }
         if (hasMod('context-reminders')) $.clock.after(0, () => void checkContext?.().catch(() => undefined))
+        // A mood a mod set lasts until the turn after it ends.
+        if (isModMood) {
+          isModMood = false
+          await update($, mood, () => 'idle')
+          setMood(shownMood(true, 'idle'))
+        }
+        $.clock.after(0, () => void (async () => {
+          await runRules?.('turn.complete')
+          await runRules?.('context')
+        })().catch(() => undefined))
       }
     }
     return result
@@ -869,6 +1103,9 @@ export const register: Register = on => {
       await update($, dismissed, () => null)
       await update($, mood, current => (current === 'worried' || current === 'alarmed' ? 'idle' : current))
       setMood(shownMood(await read($, enabled), await read($, mood)))
+      // The mods' context rules re-arm, and their compact rules run.
+      await update($, modFired, () => [])
+      $.clock.after(0, () => void runRules?.('compact').catch(() => undefined))
     }
     return result
   }).catch(($, e, next) => next(e)) // replay-safe: the compaction already ran, it isn't redone
@@ -904,8 +1141,9 @@ export const register: Register = on => {
         return { text: isOn ? 'Sidekick is awake.' : 'Sidekick is asleep. /sidekick sleep wakes it.' }
       }
       case 'config': {
-        // The mascot files are the interface: add or delete one and the next look sees it.
+        // The mascot and mod files are the interface: add or delete one and the next look sees it.
         await reloadMascots?.()
+        await reloadUserMods?.()
         await update($, configOpen, () => true)
         const opened = await $.ui.open({ id: PANE, title: TITLE, columns: width })
         // Nothing for the transcript (or the model) when the pane shows it.
@@ -1017,6 +1255,13 @@ export const register: Register = on => {
           )
         }
         lines.push(`Mods: ${modList.length === 0 ? 'none' : modList.join(', ')}.`)
+        if (foundMods.length > 0) {
+          const bad = foundMods.filter(f => f.reason !== undefined).length
+          lines.push(
+            `Your mods: ${foundMods.length} in ${MOD_FOLDER}/, ${userMods.length} running` +
+              `${bad === 0 ? '' : `, ${bad} with a problem (see /sidekick config)`}.`,
+          )
+        }
         if (hasLocalSettings) lines.push('Settings: settings.json, with settings.local.json on top (its keys win).')
         // What the reminder check sees: checked as each turn ends, so it can lag the fill.
         if (hasMod('context-reminders')) {
@@ -1049,8 +1294,20 @@ export const register: Register = on => {
         }
         return { text: lines.join('\n') }
       }
-      default:
-        return { text: verb === 'help' ? HELP : `Unknown: ${verb}\n${HELP}` }
+      default: {
+        // Right after a start or a reload the mods may still be loading: wait for them, briefly.
+        if (isLoadingMods) await Promise.race([modsLoaded, $.clock.sleep(MODS_WAIT_MS)])
+        const answers = (): boolean => modCommands(userMods).some(c => c.word === verb)
+        // A mod added (or fixed) since the folder was last read: read it again before saying no.
+        if (!answers() && verb !== 'help') await reloadUserMods?.()
+        // A word one of the project's mods answers: its rules run after this hook has answered.
+        if (answers()) {
+          if (!(await read($, enabled))) return { text: 'Sidekick is asleep. /sidekick sleep wakes it.' }
+          $.clock.after(0, () => void runRules?.('command', { word: verb, args: rest }).catch(() => undefined))
+          return {}
+        }
+        return { text: verb === 'help' ? helpText() : `Unknown: ${verb}\n${helpText()}` }
+      }
     }
   })
 
@@ -1058,6 +1315,7 @@ export const register: Register = on => {
     await read($, mascotPick) // subscribes: switching mascots redraws the pane
     const isPicking = await read($, picker)
     const isConfig = await read($, configOpen)
+    const suggested = await read($, modChoices)
     const isOn = await read($, enabled)
     const sprite = currentSprite(shownMood(isOn, await read($, mood)))
     const noteList = await read($, notes)
@@ -1115,11 +1373,13 @@ export const register: Register = on => {
     // above the prompt (a narrow window, or the main-screen layout) it is short
     // and wide, so the mascot sits beside the text instead of pushing it off screen.
     const isInline = e.props.placement === 'inline'
+    // Inline, every row is one the prompt loses: one caption line, and the log line and
+    // older notes are left to the docked pane.
     const heading = (
       <Box flexDirection="column" alignItems="center">
         {art}
-        <Text bold>Sidekick</Text>
-        <Text dimColor>{isOn ? 'Watching this session' : 'Asleep. /sidekick sleep wakes me'}</Text>
+        <Text bold>{isInline && !isOn ? 'Sidekick (asleep)' : 'Sidekick'}</Text>
+        {!isInline && <Text dimColor>{isOn ? 'Watching this session' : 'Asleep. /sidekick sleep wakes me'}</Text>}
       </Box>
     )
 
@@ -1140,10 +1400,10 @@ export const register: Register = on => {
           </Box>
         ))}
         {section('next step', () => {
-          // The fork's choices, as buttons (at most three).
+          // The fork's choices, then the project's mods' suggestions, as buttons (at most three).
           const next = showsMod('summaries') && last !== null ? str(last.next) : ''
           const forkChoices = showsMod('summaries') && last !== null && next !== '' && Array.isArray(last.choices) ? last.choices : []
-          const buttons = forkChoices.slice(0, 3)
+          const buttons = [...forkChoices, ...(Array.isArray(suggested) ? suggested : [])].slice(0, CHOICES_MAX)
           if (next === '' && buttons.length === 0) return null
           return (
             <Box flexDirection="column">
@@ -1217,12 +1477,12 @@ export const register: Register = on => {
         {section('notes', () => noteList.length > 0 && (
           <Box flexDirection="column">
             <Text bold>Notes</Text>
-            {noteList.slice(-NOTES_SHOWN).map(note => (
+            {noteList.slice(-(isInline ? INLINE_NOTES_SHOWN : NOTES_SHOWN)).map(note => (
               <Text>• {str(note)}</Text>
             ))}
           </Box>
         ))}
-        {section('log', () => showsMod('session-log') && file !== null && <Text dimColor>Log: {fileName(file.number, file.slug)}</Text>)}
+        {section('log', () => !isInline && showsMod('session-log') && file !== null && <Text dimColor>Log: {fileName(file.number, file.slug)}</Text>)}
       </Box>
     )
 
@@ -1231,7 +1491,13 @@ export const register: Register = on => {
       const names = enabledNames()
       const current = mascotNamed(wantedMascot)
       const list = Array.isArray(shown) ? shown : modList
-      const notMods = list.filter(name => !isBuiltin(name))
+      // Names in the list with no mod behind them: neither built in nor a folder of the project's.
+      const notMods = list.filter(name => !isBuiltin(name) && !foundMods.some(f => f.name === name))
+      const switchTo = async (name: string, isOn: boolean): Promise<void> => {
+        if (switchMod === undefined) return $.ui.toast(STARTING)
+        const note = await switchMod(name, isOn)
+        tell(isOn && name === 'keep-warm' ? `Keep-warm starts when your next turn ends.${note === '' ? '' : ` ${note}`}` : note)
+      }
       return (
         <Box flexDirection="column" gap={1} flexGrow={1} flexShrink={1}>
           <Text bold>Settings</Text>
@@ -1277,13 +1543,30 @@ export const register: Register = on => {
                     <Button
                       key={`cfg-mod-${mod.name}`}
                       label={`[${isModOn ? 'x' : ' '}] ${mod.name}`}
-                      onPress={async () => {
-                        if (switchMod === undefined) return $.ui.toast(STARTING)
-                        const note = await switchMod(mod.name, !isModOn)
-                        tell(!isModOn && mod.name === 'keep-warm' ? `Keep-warm starts when your next turn ends.${note === '' ? '' : ` ${note}`}` : note)
-                      }}
+                      onPress={() => switchTo(mod.name, !isModOn)}
                     />
                     <Text dimColor>{mod.short}</Text>
+                  </Box>
+                )
+              })}
+              {foundMods.length === 0 && <Text dimColor>Add your own in {MOD_FOLDER}/</Text>}
+              {foundMods.map(found => {
+                const isModOn = list.includes(found.name)
+                // A mod that failed its checks can't go on; one that is on can always come off.
+                const canSwitch = found.mod !== undefined || isModOn
+                return (
+                  <Box key={`cfg-row-${found.name}`} flexDirection="column">
+                    {canSwitch ? (
+                      <Button
+                        key={`cfg-mod-${found.name}`}
+                        label={`[${isModOn ? 'x' : ' '}] ${found.name}`}
+                        onPress={() => switchTo(found.name, !isModOn)}
+                      />
+                    ) : (
+                      <Text>{found.name}</Text>
+                    )}
+                    {found.mod !== undefined && <Text dimColor>{found.mod.description}</Text>}
+                    {found.reason !== undefined && <Text color="red">Can't run: {found.reason}</Text>}
                   </Box>
                 )
               })}

@@ -1,6 +1,6 @@
 {
   "name": "sidekick",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "A side panel that recaps each turn, suggests what to do next, keeps a Markdown log of the session, and warns as the context fills; with a pixel-art mascot.",
   "author": { "name": "Cory Nickerson" },
   "license": "MIT",
